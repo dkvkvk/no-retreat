@@ -207,7 +207,7 @@ func _refresh() -> void:
 			row.text = "%s %s%s%s" % [mark, tag, sdef.get("name", sid), need]
 			row.disabled = false
 		else:
-			row.text = "—"
+			row.text = "本局只提供被动" if i == 0 and not w2.is_empty() and skills.is_empty() else "—"
 			row.disabled = true
 	# 升级信息
 	if w2.is_empty():

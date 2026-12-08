@@ -16,10 +16,17 @@ var _fails: Array = []
 var _stage := 0
 var _casted := 0
 var _casted_ids: Dictionary
+var _previous_character: String
 
 
 func _initialize() -> void:
+	_previous_character = SaveGame.get_character()
+	SaveGame.set_character(Characters.DEFAULT_ID)
 	change_scene_to_file("res://survivors_game.tscn")
+
+
+func _finalize() -> void:
+	SaveGame.set_character(_previous_character)
 
 
 func _fail(msg: String) -> void:

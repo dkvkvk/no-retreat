@@ -79,13 +79,21 @@ func _validate() -> void:
 		if signature != "" and not weapon_ids.has(signature):
 			push_error("ConfigDB: unknown signature weapon %s" % signature)
 		var starter: String = str(character.get("starting_skill", ""))
-		var sword: Dictionary = weapon_ids.get("shuriken", {})
-		var signature_definition: Dictionary = weapon_ids.get(signature, {})
-		if not starter in sword.get("skills", []) and not starter in signature_definition.get("skills", []):
-			push_error("ConfigDB: starting skill %s must belong to a starting weapon for %s" % [starter, character["id"]])
+		var starter_allowed := false
+		for weapon_id: String in ["shuriken", signature]:
+			var starter_weapon: Dictionary = weapon_ids.get(weapon_id, {})
+			var owner: String = str(starter_weapon.get("active_skill_character", ""))
+			if (owner.is_empty() or owner == character["id"]) and starter in starter_weapon.get("skills", []):
+				starter_allowed = true
+				break
+		if not starter_allowed:
+			push_error("ConfigDB: starting skill %s is unavailable to %s" % [starter, character["id"]])
 		_validate_asset(character, "visual")
 	for weapon: Dictionary in weapon_ids.values():
 		_validate_asset(weapon, "icon")
+		var owner: String = str(weapon.get("active_skill_character", ""))
+		if not owner.is_empty() and not character_ids.has(owner):
+			push_error("ConfigDB: unknown active skill character %s for %s" % [owner, weapon["id"]])
 		var skills: Array = weapon.get("skills", [])
 		if skills.size() != 2:
 			push_error("ConfigDB: weapon %s needs two skills" % weapon["id"])

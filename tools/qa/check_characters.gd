@@ -32,9 +32,21 @@ func _run() -> void:
 		var signature: String = str(case["signature"])
 		if signature.is_empty():
 			_expect(player.weapon_count() == 1, id, "one starting weapon")
+			_expect(player.available_skills("shuriken") == ["shuriken_burst", "dash_blade"], id, "watchman can equip both of his own skills")
 		else:
 			_expect(player.get_weapon(signature).get("level") == Balance.SIGNATURE_LEVEL, id, "signature weapon rank")
 			_expect(str(sword.get("active_skill", "")) == "", id, "flying sword stays passive when the signature skill is equipped")
+			_expect(player.available_skills("shuriken").is_empty(), id, "no watchman skills are offered")
+			player.skill_books = 1
+			_expect(not player.set_active_skill("shuriken", "shuriken_burst"), id, "a skill book cannot equip Sword Burst")
+			_expect(not player.set_active_skill("shuriken", "dash_blade", false), id, "direct equip cannot grant Blade Dash")
+			_expect(player.skill_books == 1, id, "the book is kept after rejection")
+			var bag: CanvasLayer = current_scene.get_node("InventoryUI")
+			bag.toggle()
+			bag._on_weapon_clicked(0)
+			for row: Button in bag._skill_rows:
+				_expect(row.disabled, id, "the bag offers no active skills for the flying sword")
+			bag.toggle()
 		var slots: Array = player.skill_slots
 		_expect(slots[0] == case["skill"] and slots.count("") == 3, id, "only key 1 has a starting skill")
 		var bar: Control = current_scene.get_node("HUD/SkillBar")
