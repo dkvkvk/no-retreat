@@ -16,17 +16,15 @@ var _player: Node
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var total := SLOT_COUNT * SLOT_SIZE + (SLOT_COUNT - 1) * SLOT_GAP
-	var start_x: float = (size.x - total) * 0.5
 	for i in SLOT_COUNT:
-		_slots.append(_make_slot(i, start_x + i * (SLOT_SIZE + SLOT_GAP)))
+		_slots.append(_make_slot(i))
 	_player = get_tree().get_first_node_in_group("run_player")
 
 
-func _make_slot(i: int, x: float) -> Dictionary:
+func _make_slot(i: int) -> Dictionary:
 	var panel := Panel.new()
-	panel.position = Vector2(x, 0)
 	panel.size = Vector2(SLOT_SIZE, SLOT_SIZE)
+	panel.hide()
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.06, 0.09, 0.12, 0.78)
@@ -78,19 +76,22 @@ func _process(_delta: float) -> void:
 	if _player == null:
 		return
 	var slots: Array = _player.skill_slots
-	# 触屏时按键提示（1/2/3/4）没意义，改成点按钮，直接隐藏
+	var count: int = slots.size() - slots.count("")
+	var total: float = count * (SLOT_SIZE + SLOT_GAP) - SLOT_GAP
+	var next_x: float = (size.x - total) * 0.5
+	# 触屏分支在右下绘制可点的神通按钮。
 	var touch_on: bool = not get_tree().get_nodes_in_group("touch_input").is_empty()
 	for i in SLOT_COUNT:
 		var s: Dictionary = _slots[i]
 		var id: String = slots[i] if i < slots.size() else ""
+		var panel: Panel = s["panel"]
+		panel.visible = not touch_on and not id.is_empty()
 		s["key"].visible = not touch_on
-		if id == "":
+		if not panel.visible:
 			_was_cooling.erase(i)
-			s["icon"].texture = null
-			s["name"].text = "—"
-			s["cd"].size.y = 0
-			s["panel"].modulate = Color(1, 1, 1, 0.45)
 			continue
+		panel.position.x = next_x
+		next_x += SLOT_SIZE + SLOT_GAP
 		var def: Dictionary = Skills.get_def(id)
 		if def.is_empty():
 			continue

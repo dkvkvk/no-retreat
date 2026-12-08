@@ -57,7 +57,7 @@ var mana_max: float:
 		return skills.mana_max
 var skill_slots: Array:
 	get:
-		return loadout.slots.duplicate()
+		return loadout.slots
 var weapons: Array:
 	get:
 		return loadout.weapons.duplicate(true)
@@ -82,11 +82,7 @@ func _ready() -> void:
 	_executor = SKILL_EXECUTOR.new()
 	add_child(_executor)
 	_executor.initialize(self, _passives)
-	add_weapon("shuriken")
-	var signature: String = str(_char.get("signature_weapon", ""))
-	if not signature.is_empty():
-		add_weapon(signature)
-		loadout.set_level(signature, int(_char.get("signature_level", Balance.SIGNATURE_LEVEL)))
+	loadout.equip_starting_loadout(_char)
 	%HealthBar.max_value = max_health
 	%HealthBar.value = health
 	%ManaBar.max_value = mana_max
@@ -101,21 +97,10 @@ func _process(delta: float) -> void:
 			cast_skill(slot)
 
 
-func apply_character_signature() -> void:
-	apply_start_weapon("shuriken")
-	var signature: String = str(_char.get("signature_weapon", ""))
-	if not signature.is_empty():
-		Juice.damage_number(get_parent(), global_position + Vector2(0, -156),
-			"签名法宝：%s" % Weapons.get_def(signature).get("name", signature),
-			{"color": Color(1.0, 0.85, 0.4), "scale": 1.4})
-
-
-func apply_start_weapon(id: String) -> void:
-	if not has_weapon(id) and not add_weapon(id):
-		return
-	loadout.set_level(id, int(_char.get("base_weapon_level", Balance.BASE_WEAPON_LEVEL)))
+func announce_starting_skill() -> void:
+	var skill: Dictionary = Skills.get_def(skill_slots[0])
 	Juice.damage_number(get_parent(), global_position + Vector2(0, -120),
-		"起手：%s" % Weapons.get_def(id).get("name", id), {"color": Color(0.6, 1.0, 1.0), "scale": 1.6})
+		"起手神通　%s" % skill.get("name", ""), {"color": Color(0.6, 1.0, 1.0), "scale": 1.6})
 	VFX.levelup_burst(global_position, VFX.C_CYAN)
 
 
@@ -219,8 +204,7 @@ func cast_skill(slot: int) -> void:
 		return
 	Audio.play("sfx.skill_cast", false, 1.0, 0.50)
 	Juice.pop(self, 1.25, 0.3)
-	var source: String = str(loadout.weapons[slot]["id"]) if Skills.is_fusion(id) else Skills.weapon_of_skill(id)
-	_executor.execute(id, source)
+	_executor.execute(id, loadout.weapon_for_skill_slot(slot))
 	EventBus.skill_cast.emit(self, slot, id)
 
 

@@ -33,7 +33,7 @@ var _btn_id := -1
 var _base: Line2D
 var _knob: Line2D
 var _base_pos := Vector2.ZERO
-var _buttons: Array = []          # [{index, center, base, icon}]
+var _buttons: Array = []          # [{index, center, base, glow, icon}]
 var _util: Array = []             # [{key, center, ring, label}]
 var _portrait: ColorRect = null   # 竖屏提示层（横屏设计的游戏在竖屏下没法玩）
 var _player: Node
@@ -83,18 +83,15 @@ func _build() -> void:
 	_make_glow(1.1, Color(0.7, 0.98, 1.0, 0.30), _base_pos)
 	_knob = _make_ring(STICK_KNOB_RADIUS, 9.0, Color(0.85, 0.99, 1.0, 0.8), _base_pos)
 	for i in BTN_COUNT:
-		var step: float = BTN_RADIUS * 2.0 + BTN_GAP
-		var center := Vector2(
-			size.x - BTN_MARGIN - BTN_RADIUS - float(BTN_COUNT - 1 - i) * step,
-			size.y - BTN_MARGIN - BTN_RADIUS)
-		var base := _make_ring(BTN_RADIUS - 6.0, 7.0, Color(0.45, 0.9, 1.0, 0.5), center)
-		_make_glow(1.6, Color(0.35, 0.8, 0.95, 0.18), center)
+		var base := _make_ring(BTN_RADIUS - 6.0, 7.0, Color(0.45, 0.9, 1.0, 0.5), Vector2.ZERO)
+		var glow := _make_glow(1.6, Color(0.35, 0.8, 0.95, 0.18), Vector2.ZERO)
 		var icon := Sprite2D.new()
-		icon.position = center
 		icon.scale = Vector2.ONE * 0.62
-		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(icon)
-		_buttons.append({"index": i, "center": center, "base": base, "icon": icon})
+		base.hide()
+		glow.hide()
+		icon.hide()
+		_buttons.append({"index": i, "center": Vector2.ZERO, "base": base, "glow": glow, "icon": icon})
 	# 右上功能按钮：手机上没有 F / B / Esc，必须给可点入口
 	var util_defs := [
 		{"key": "pickup", "text": "拾取"},
@@ -201,25 +198,7 @@ func _process(_delta: float) -> void:
 				str(spr.scale) if spr != null else "-",
 				hero.rotation if hero != null else 0.0,
 				cam.rotation if cam != null else 0.0])
-	var slots: Array = _player.skill_slots
-	for b in _buttons:
-		var i: int = int(b["index"])
-		var icon: Sprite2D = b["icon"]
-		var base: Line2D = b["base"]
-		var id: String = str(slots[i]) if i < slots.size() else ""
-		if id == "":
-			icon.texture = null
-			icon.modulate = Color(1, 1, 1, 0.0)
-			base.default_color = Color(0.5, 0.6, 0.7, 0.18)
-			continue
-		var def: Dictionary = Skills.get_def(id)
-		var path: String = str(def.get("icon", ""))
-		if icon.texture == null and path != "" and AssetRegistry.has(path):
-			icon.texture = AssetRegistry.get_texture(path)
-		var ready_to_cast: bool = _player.get_skill_cooldown(id, i) <= 0.0 \
-			and _player.mana >= float(def.get("mana", 0.0))
-		icon.modulate = Color(1, 1, 1, 1.0) if ready_to_cast else Color(0.5, 0.55, 0.68, 0.55)
-		base.default_color = Color(0.5, 1.0, 1.0, 0.55) if ready_to_cast else Color(0.6, 0.62, 0.72, 0.2)
+	_refresh_skill_buttons()
 	# 右上功能按钮：拾取只在"脚下真有法宝"时亮起，免得玩家乱点
 	for u in _util:
 		var ring: Line2D = u["ring"]
@@ -227,6 +206,38 @@ func _process(_delta: float) -> void:
 		var on: bool = String(u["key"]) != "pickup" or _pickup_available()
 		ring.default_color = Color(0.6, 1.0, 1.0, 0.55) if on else Color(0.5, 0.55, 0.65, 0.2)
 		lab.modulate.a = 1.0 if on else 0.45
+
+
+func _refresh_skill_buttons() -> void:
+	var slots: Array = _player.skill_slots
+	var count: int = slots.size() - slots.count("")
+	var step: float = BTN_RADIUS * 2.0 + BTN_GAP
+	var center: Vector2 = get_viewport().get_visible_rect().size - Vector2.ONE * (BTN_MARGIN + BTN_RADIUS)
+	center.x -= maxi(count - 1, 0) * step
+	for button: Dictionary in _buttons:
+		var index: int = int(button["index"])
+		var id: String = str(slots[index])
+		var active: bool = not id.is_empty()
+		var icon: Sprite2D = button["icon"]
+		var base: Line2D = button["base"]
+		var glow: Sprite2D = button["glow"]
+		base.visible = active
+		icon.visible = active
+		glow.visible = active
+		if not active:
+			continue
+		button["center"] = center
+		base.position = center
+		icon.position = center
+		glow.position = center
+		center.x += step
+		var definition: Dictionary = Skills.get_def(id)
+		var asset_id: String = str(definition.get("icon", ""))
+		icon.texture = AssetRegistry.get_texture(asset_id) if AssetRegistry.has(asset_id) else null
+		var ready_to_cast: bool = _player.get_skill_cooldown(id, index) <= 0.0 \
+			and _player.mana >= float(definition.get("mana", 0.0))
+		icon.modulate = Color(1, 1, 1, 1.0) if ready_to_cast else Color(0.5, 0.55, 0.68, 0.55)
+		base.default_color = Color(0.5, 1.0, 1.0, 0.55) if ready_to_cast else Color(0.6, 0.62, 0.72, 0.2)
 
 
 ## 机器人一步：躲最近的妖、顺路捡法宝、放神通、材料够就升阶
@@ -404,7 +415,7 @@ func _press(id: int, pos: Vector2) -> void:
 	if _btn_id != -1:
 		return
 	for b in _buttons:
-		if pos.distance_to(b["center"]) <= BTN_RADIUS:
+		if b["base"].visible and pos.distance_to(b["center"]) <= BTN_RADIUS:
 			_btn_id = id
 			if _player != null:
 				_player.cast_skill(int(b["index"]))

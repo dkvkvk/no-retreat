@@ -1,10 +1,10 @@
 extends SceneTree
 
 const CASES := [
-	{"id": "shou_shan", "signature": "", "rank": 4, "hp": 1.0, "rate": 1.0, "mana": 1.0},
-	{"id": "fu_xiu", "signature": "mine", "rank": 3, "hp": 0.75, "rate": 1.0, "mana": 1.4},
-	{"id": "jian_xiu", "signature": "orbit_blade", "rank": 3, "hp": 1.0, "rate": 1.25, "mana": 1.0},
-	{"id": "dan_xiu", "signature": "aura", "rank": 3, "hp": 1.3, "rate": 0.9, "mana": 1.0},
+	{"id": "shou_shan", "signature": "", "skill": "shuriken_burst", "rank": 4, "hp": 1.0, "rate": 1.0, "mana": 1.0},
+	{"id": "fu_xiu", "signature": "mine", "skill": "thunder_net", "rank": 3, "hp": 0.75, "rate": 1.0, "mana": 1.4},
+	{"id": "jian_xiu", "signature": "orbit_blade", "skill": "blade_storm", "rank": 3, "hp": 1.0, "rate": 1.25, "mana": 1.0},
+	{"id": "dan_xiu", "signature": "aura", "skill": "sunburst", "rank": 3, "hp": 1.3, "rate": 0.9, "mana": 1.0},
 ]
 var _failures: Array[String]
 
@@ -34,6 +34,21 @@ func _run() -> void:
 			_expect(player.weapon_count() == 1, id, "one starting weapon")
 		else:
 			_expect(player.get_weapon(signature).get("level") == Balance.SIGNATURE_LEVEL, id, "signature weapon rank")
+			_expect(str(sword.get("active_skill", "")) == "", id, "flying sword stays passive when the signature skill is equipped")
+		var slots: Array = player.skill_slots
+		_expect(slots[0] == case["skill"] and slots.count("") == 3, id, "only key 1 has a starting skill")
+		var bar: Control = current_scene.get_node("HUD/SkillBar")
+		bar._process(0.0)
+		var visible_slots := 0
+		for view: Dictionary in bar._slots:
+			if view["panel"].visible:
+				visible_slots += 1
+		_expect(visible_slots == 1 and bar._slots[0]["panel"].visible, id, "HUD shows exactly one starting skill")
+		var mana: float = player.mana
+		player.cast_skill(1)
+		_expect(is_equal_approx(player.mana, mana), id, "empty key 2 cannot cast")
+		player.cast_skill(0)
+		_expect(player.mana < mana, id, "starting skill can be used from key 1")
 		_expect(absf(player.max_health - base_hp * float(case["hp"])) < 1.0, id, "health multiplier")
 		_expect(is_equal_approx(player.fire_rate_mult, float(case["rate"])), id, "attack speed multiplier")
 		_expect(is_equal_approx(player.mana_max, float(case["mana"]) * Balance.MANA_MAX), id, "mana multiplier")

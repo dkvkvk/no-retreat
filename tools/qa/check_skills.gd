@@ -68,7 +68,7 @@ func _cast_one(weapon_id: String, sid: String) -> void:
 	if not _player.set_active_skill(weapon_id, sid, false):
 		_fail("%s 无法激活自带神通 %s" % [weapon_id, sid])
 		return
-	var slot: int = _player.loadout.slot_for(weapon_id)
+	var slot: int = _player.loadout.skill_slot_for_weapon(weapon_id)
 	if slot < 0:
 		_fail("%s 激活后找不到技能槽" % sid)
 		return

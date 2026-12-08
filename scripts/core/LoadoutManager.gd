@@ -7,7 +7,26 @@ signal passive_changed(id: String, level: int, evolved: bool)
 var weapons: Array
 var materials: Dictionary
 var skill_books := 0
-var slots: Array = ["", "", "", ""]
+
+# Active hotkeys are independent of the order of weapons in the bag.
+var _skill_weapons: Array[String] = ["", "", "", ""]
+
+var slots: Array[String]:
+	get:
+		var result: Array[String] = []
+		for weapon_id: String in _skill_weapons:
+			result.append(str(_find(weapon_id).get("active_skill", "")))
+		return result
+
+
+func equip_starting_loadout(character: Dictionary) -> void:
+	add_weapon("shuriken", false, int(character.get("base_weapon_level", Balance.BASE_WEAPON_LEVEL)))
+	var signature: String = str(character.get("signature_weapon", ""))
+	if not signature.is_empty():
+		add_weapon(signature, false, int(character.get("signature_level", Balance.SIGNATURE_LEVEL)))
+	var skill: String = str(character.get("starting_skill", "shuriken_burst"))
+	if not set_active_skill(Skills.weapon_of_skill(skill), skill, false):
+		set_active_skill("shuriken", "shuriken_burst", false)
 
 
 func get_weapon(id: String) -> Dictionary:
@@ -26,33 +45,43 @@ func has_weapon(id: String) -> bool:
 	return not _find(id).is_empty()
 
 
-func _entry(id: String) -> Dictionary:
+func _entry(id: String, activate: bool, rank: int) -> Dictionary:
 	var definition: Dictionary = Weapons.get_def(id)
 	if definition.is_empty():
 		return {}
 	var skills: Array = definition["skills"]
-	return {"id": id, "level": 1, "active_skill": skills[0], "kills": 0}
+	return {
+		"id": id, "level": clampi(rank, 1, int(definition["max_level"])),
+		"active_skill": skills[0] if activate else "", "kills": 0,
+	}
 
 
-func add_weapon(id: String) -> bool:
+func add_weapon(id: String, activate := true, rank := 1) -> bool:
 	if has_weapon(id):
 		return true
-	var entry: Dictionary = _entry(id)
+	var entry: Dictionary = _entry(id, activate, rank)
 	if entry.is_empty() or weapons.size() >= Weapons.MAX_SLOTS:
 		return false
 	weapons.append(entry)
-	_changed(id, 1)
+	if activate:
+		_skill_weapons[_skill_weapons.find("")] = id
+	_changed(id, int(entry["level"]))
 	return true
 
 
 func replace_weapon_at(index: int, id: String) -> bool:
 	if index < 0 or index >= weapons.size() or has_weapon(id):
 		return false
-	var entry: Dictionary = _entry(id)
+	var entry: Dictionary = _entry(id, true, 1)
 	if entry.is_empty():
 		return false
 	var old_id: String = str(weapons[index]["id"])
+	var key: int = skill_slot_for_weapon(old_id)
+	if key == -1:
+		key = _skill_weapons.find("")
 	weapons[index] = entry
+	_skill_weapons[key] = id
+	_revalidate_active_skills()
 	passive_changed.emit(old_id, 0, false)
 	_changed(id, 1)
 	return true
@@ -63,8 +92,11 @@ func drop_weapon(id: String) -> void:
 	if index < 0:
 		return
 	weapons.remove_at(index)
+	var key: int = skill_slot_for_weapon(id)
+	if key >= 0:
+		_skill_weapons[key] = ""
+	_revalidate_active_skills()
 	passive_changed.emit(id, 0, false)
-	_sync_slots()
 	changed.emit()
 
 
@@ -73,6 +105,14 @@ func slot_for(id: String) -> int:
 		if weapons[i]["id"] == id:
 			return i
 	return -1
+
+
+func skill_slot_for_weapon(id: String) -> int:
+	return -1 if id.is_empty() else _skill_weapons.find(id)
+
+
+func weapon_for_skill_slot(index: int) -> String:
+	return _skill_weapons[index] if index >= 0 and index < _skill_weapons.size() else ""
 
 
 func set_level(id: String, level: int) -> bool:
@@ -87,22 +127,17 @@ func set_level(id: String, level: int) -> bool:
 
 
 func _changed(id: String, level: int) -> void:
-	_sync_slots()
 	passive_changed.emit(id, level, Weapons.is_maxed(Weapons.get_def(id), level))
 	changed.emit()
 
 
-func _sync_slots() -> void:
-	for i in slots.size():
-		slots[i] = ""
-		if i >= weapons.size():
-			continue
-		var entry: Dictionary = weapons[i]
+func _revalidate_active_skills() -> void:
+	for entry: Dictionary in weapons:
+		var skill: String = str(entry["active_skill"])
 		var id: String = str(entry["id"])
-		var available: Array = available_skills(id)
-		if not entry["active_skill"] in available:
-			entry["active_skill"] = available[0]
-		slots[i] = entry["active_skill"]
+		if not skill.is_empty() and not skill in available_skills(id):
+			var defaults: Array = Weapons.get_def(id)["skills"]
+			entry["active_skill"] = defaults[0]
 
 
 func available_skills(weapon_id: String) -> Array:
@@ -129,10 +164,15 @@ func set_active_skill(weapon_id: String, skill_id: String, use_book := true) -> 
 		return true
 	if use_book and skill_books <= 0:
 		return false
+	var key: int = skill_slot_for_weapon(weapon_id)
+	if key == -1:
+		key = _skill_weapons.find("")
+		if key == -1:
+			return false
 	if use_book:
 		skill_books -= 1
 	entry["active_skill"] = skill_id
-	_sync_slots()
+	_skill_weapons[key] = weapon_id
 	changed.emit()
 	return true
 

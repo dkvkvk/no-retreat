@@ -78,6 +78,11 @@ func _validate() -> void:
 		var signature: String = str(character.get("signature_weapon", ""))
 		if signature != "" and not weapon_ids.has(signature):
 			push_error("ConfigDB: unknown signature weapon %s" % signature)
+		var starter: String = str(character.get("starting_skill", ""))
+		var sword: Dictionary = weapon_ids.get("shuriken", {})
+		var signature_definition: Dictionary = weapon_ids.get(signature, {})
+		if not starter in sword.get("skills", []) and not starter in signature_definition.get("skills", []):
+			push_error("ConfigDB: starting skill %s must belong to a starting weapon for %s" % [starter, character["id"]])
 		_validate_asset(character, "visual")
 	for weapon: Dictionary in weapon_ids.values():
 		_validate_asset(weapon, "icon")

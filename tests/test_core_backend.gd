@@ -16,6 +16,7 @@ func _expect(condition: bool, description: String) -> void:
 
 func _run() -> void:
 	_loadout()
+	_starting_loadout()
 	_skills()
 	_run_and_combat()
 	_enemy_ai()
@@ -62,6 +63,23 @@ func _loadout() -> void:
 	_expect(loadout.set_level("shuriken", 4) and loadout.force_upgrade_weapon("shuriken"), "chest can reach rank 5")
 	_expect(changes == [false, true], "rank 5 emits one evolution")
 	_expect(not loadout.force_upgrade_weapon("shuriken"), "rank cap is enforced")
+
+
+func _starting_loadout() -> void:
+	var loadout := LoadoutManager.new()
+	loadout.equip_starting_loadout(Characters.get_def("dan_xiu"))
+	_expect(loadout.weapons.size() == 2, "both starting passives are equipped")
+	_expect(loadout.slots.count("") == 3 and loadout.slots[0] == "sunburst", "only the signature skill starts active")
+	_expect(loadout.slot_for("aura") == 1 and loadout.weapon_for_skill_slot(0) == "aura", "bag index and skill key are independent")
+	_expect(not loadout.set_active_skill("shuriken", "shuriken_burst"), "a new active skill consumes a skill book")
+	_expect(loadout.add_weapon("mine") and loadout.slots[1] == "thunder_net", "picked-up weapon uses the next free skill key")
+	_expect(loadout.replace_weapon_at(1, "orbit_blade") and loadout.slots[0] == "blade_storm", "weapon replacement keeps its assigned skill key")
+	_expect(loadout.slots[1] == "thunder_net", "replacing another weapon preserves the mine key")
+	loadout.skill_books = 1
+	_expect(loadout.set_active_skill("shuriken", "shuriken_burst"), "activating a starting passive works once the player has a book")
+	_expect(loadout.weapon_for_skill_slot(2) == "shuriken" and loadout.skill_books == 0, "activation takes the next available key and spends one book")
+	loadout.drop_weapon("orbit_blade")
+	_expect(loadout.slots[0].is_empty() and loadout.slots[2] == "shuriken_burst", "dropping a weapon never shifts another active key")
 
 
 func _skills() -> void:

@@ -105,6 +105,12 @@ func _check_button() -> void:
 	if id == "":
 		_fail("技能槽 1 是空的，没法测神通按钮")
 		return
+	var enabled_buttons := 0
+	for button: Dictionary in _touch._buttons:
+		if button["base"].visible:
+			enabled_buttons += 1
+	if enabled_buttons != 1:
+		_fail("开局触屏只能看到一个神通按钮")
 	_touch._press(1, _touch._buttons[0]["center"])
 	if _player.mana >= _mana0:
 		_fail("点神通按钮没有消耗灵力（%.1f -> %.1f）" % [_mana0, _player.mana])
@@ -113,8 +119,8 @@ func _check_button() -> void:
 	var bar = _game.get_node_or_null("HUD/SkillBar")
 	if bar == null:
 		_fail("找不到 HUD/SkillBar")
-	elif bar._slots[0]["key"].visible:
-		_fail("触屏时按键提示（1/2/3/4）应该隐藏")
+	elif bar._slots[0]["panel"].visible:
+		_fail("触屏时只显示可点的神通按钮，隐藏重复的 HUD 图标")
 
 
 ## 触屏三个功能入口：拾取 / 乾坤袋 / 暂停（手机上没有 F / B / Esc，这三个必须可点）
