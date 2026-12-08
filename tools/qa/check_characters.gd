@@ -32,23 +32,14 @@ func _run() -> void:
 		var signature: String = str(case["signature"])
 		if signature.is_empty():
 			_expect(player.weapon_count() == 1, id, "one starting weapon")
-			_expect(player.available_skills("shuriken") == ["shuriken_burst", "dash_blade"], id, "watchman can equip both of his own skills")
 		else:
 			_expect(player.get_weapon(signature).get("level") == Balance.SIGNATURE_LEVEL, id, "signature weapon rank")
 			_expect(str(sword.get("active_skill", "")) == "", id, "flying sword stays passive when the signature skill is equipped")
-			_expect(player.available_skills("shuriken").is_empty(), id, "no watchman skills are offered")
-			player.skill_books = 1
-			_expect(not player.set_active_skill("shuriken", "shuriken_burst"), id, "a skill book cannot equip Sword Burst")
-			_expect(not player.set_active_skill("shuriken", "dash_blade", false), id, "direct equip cannot grant Blade Dash")
-			_expect(player.skill_books == 1, id, "the book is kept after rejection")
-			var bag: CanvasLayer = current_scene.get_node("InventoryUI")
-			bag.toggle()
-			bag._on_weapon_clicked(0)
-			for row: Button in bag._skill_rows:
-				_expect(row.disabled, id, "the bag offers no active skills for the flying sword")
-			bag.toggle()
 		var slots: Array = player.skill_slots
 		_expect(slots[0] == case["skill"] and slots.count("") == 3, id, "only key 1 has a starting skill")
+		for frame in 10:
+			await physics_frame
+		_expect(player.skill_slots == slots, id, "entering and running the battle does not activate a second skill")
 		var bar: Control = current_scene.get_node("HUD/SkillBar")
 		bar._process(0.0)
 		var visible_slots := 0
@@ -66,6 +57,9 @@ func _run() -> void:
 		_expect(is_equal_approx(player.mana_max, float(case["mana"]) * Balance.MANA_MAX), id, "mana multiplier")
 		var hero_frames: SpriteFrames = player.get_node("Hero")._sprite.sprite_frames
 		_expect(hero_frames == registry.build_hero_frames("hero." + id), id, "unique visual sheet")
+		if not signature.is_empty():
+			_expect(player.available_skills("shuriken").has("dash_blade"), id, "the opening rule does not restrict later skill choices")
+		_pickup_check(current_scene, player, id, case["skill"])
 	SaveGame.set_character("__bogus__")
 	_expect(Characters.current_id() == Characters.DEFAULT_ID, "__bogus__", "fallback identity")
 	SaveGame.set_character(previous)
@@ -74,6 +68,18 @@ func _run() -> void:
 	if _failures.is_empty():
 		print("CHARS PASS")
 	quit(0 if _failures.is_empty() else 1)
+
+
+func _pickup_check(session: Node, player: CharacterBody2D, id: String, opening_skill: String) -> void:
+	var drop: Area2D = load("res://weapon_drop.tscn").instantiate()
+	session.add_child(drop)
+	drop.global_position = player.global_position
+	drop.setup("boomerang")
+	_expect(player.skill_slots[1] == "", id, "a nearby drop does not activate a second skill")
+	drop._try_pickup()
+	var slots: Array = player.skill_slots
+	_expect(slots[0] == opening_skill and slots[1] == "whirlwind_volley" and slots.count("") == 2,
+		id, "picking up the weapon equips its active skill in key 2")
 
 
 func _expect(condition: bool, id: String, expectation: String) -> void:

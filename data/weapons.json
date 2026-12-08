@@ -7,7 +7,6 @@
       "icon": "weapon.shuriken",
       "max_level": 5,
       "passive": "gun",
-      "active_skill_character": "shou_shan",
       "skills": [
         "shuriken_burst",
         "dash_blade"
