@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://br65mgv2n0bbd"]
 
-[ext_resource type="Script" uid="uid://coarsyh1eafkp" path="res://bullet_2d.gd" id="1_lg2ne"]
+[ext_resource type="Script" uid="uid://coarsyh1eafkp" path="res://scripts/entities/ProjectileActor.gd" id="1_lg2ne"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_naqkr"]
 radius = 15.0333

@@ -79,7 +79,8 @@ func _process(_delta: float) -> bool:
 		print("SETTINGS FAIL: 找不到主菜单")
 		return true
 
-	var layer = _menu.get_node_or_null("SettingsUI")
+	_menu._open_settings()
+	var layer: Node = _menu.get_node_or_null("SettingsUI")
 	if layer == null:
 		print("SETTINGS FAIL: 主菜单里找不到 SettingsUI 层")
 		return true
@@ -141,6 +142,7 @@ func _process(_delta: float) -> bool:
 
 	# 老存档迁移：早期版本把抖动/音量存成整数百分比（50 = 50%），读出来必须换算成 0~1
 	var legacy := SaveGame.load_records()
+	legacy.erase("schema_version")
 	legacy["settings"] = {"shake": 50, "music": 30, "sfx": 25}
 	SaveGame._write(legacy)
 	var migrated: Dictionary = SaveGame.load_records()["settings"]

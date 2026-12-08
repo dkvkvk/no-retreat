@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dsw8raqgacxsc"]
 
-[ext_resource type="Script" uid="uid://bjpua3hfywlnl" path="res://player.gd" id="1_73bic"]
+[ext_resource type="Script" uid="uid://bjpua3hfywlnl" path="res://scripts/entities/PlayerActor.gd" id="1_73bic"]
 [ext_resource type="PackedScene" uid="uid://cphcr81upg72i" path="res://gun.tscn" id="3_bt0kc"]
 [ext_resource type="PackedScene" path="res://boomerang.tscn" id="7_boom"]
 [ext_resource type="PackedScene" path="res://mine.tscn" id="8_mine"]
@@ -15,10 +15,7 @@ size = Vector2(36, 22)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_kfffa"]
 size = Vector2(110, 82)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_a5sny"]
-bg_color = Color(0.623529, 0.866667, 0.317647, 1)
-
-[node name="Player" type="CharacterBody2D" unique_id=1546196198]
+[node name="Player" type="CharacterBody2D" unique_id=1546196198 groups=["run_player"]]
 collision_layer = 1
 collision_mask = 5
 motion_mode = 1
@@ -69,10 +66,9 @@ shape = SubResource("RectangleShape2D_kfffa")
 [node name="HealthBar" type="ProgressBar" parent="." unique_id=384523252]
 unique_name_in_owner = true
 z_index = 100
-offset_left = -83.0
-offset_top = -185.0
-offset_right = 87.0
-offset_bottom = -150.0
-theme_override_styles/fill = SubResource("StyleBoxFlat_a5sny")
+offset_left = -52.0
+offset_top = -96.0
+offset_right = 52.0
+offset_bottom = -84.0
 value = 100.0
 show_percentage = false

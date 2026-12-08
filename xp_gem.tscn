@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://xp_gem.gd" id="1_gem"]
-[ext_resource type="Texture2D" path="res://assets/ui/icon_gem.png" id="2_gemtex"]
+[ext_resource type="Script" path="res://scripts/entities/ExperienceDrop.gd" id="1_gem"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_gem"]
 radius = 18.0
@@ -13,6 +12,5 @@ script = ExtResource("1_gem")
 shape = SubResource("CircleShape2D_gem")
 
 [node name="Visual" type="Sprite2D" parent="."]
-texture = ExtResource("2_gemtex")
 
 [connection signal="body_entered" from="." to="." method="_on_body_entered"]

@@ -169,3 +169,10 @@ func _recycle(n: Node) -> void:
 		if n.get_parent() != null:
 			n.get_parent().remove_child(n)
 		_pool.append(n)
+
+
+func _exit_tree() -> void:
+	for number: Node in _pool:
+		if is_instance_valid(number) and number.get_parent() == null:
+			number.free()
+	_pool.clear()

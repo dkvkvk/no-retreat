@@ -94,7 +94,8 @@ func _run_checks() -> void:
 		_fail("找不到主菜单")
 		return
 	menu._open_achievements()
-	var panel = menu._ach_panel
+	var layer: CanvasLayer = menu._ach_panel
+	var panel: Node = layer.get_child(0) if layer != null else null
 	if panel == null:
 		_fail("成就页没有打开")
 		return

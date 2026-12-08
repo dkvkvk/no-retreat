@@ -1,0 +1,95 @@
+{
+  "LIST": [
+    {
+      "id": "first_run",
+      "name": "初出茅庐",
+      "desc": "完成第一夜",
+      "stat": "runs",
+      "target": 1
+    },
+    {
+      "id": "kills_100",
+      "name": "斩妖百只",
+      "desc": "累计斩妖 100",
+      "stat": "total_kills",
+      "target": 100
+    },
+    {
+      "id": "kills_1000",
+      "name": "斩妖千只",
+      "desc": "累计斩妖 1000",
+      "stat": "total_kills",
+      "target": 1000
+    },
+    {
+      "id": "kills_10000",
+      "name": "斩妖万只",
+      "desc": "累计斩妖 10000",
+      "stat": "total_kills",
+      "target": 10000
+    },
+    {
+      "id": "survive_600",
+      "name": "守夜一刻",
+      "desc": "单夜守到 10 分钟",
+      "stat": "best_time",
+      "target": 600
+    },
+    {
+      "id": "win_1",
+      "name": "守到黎明",
+      "desc": "通关一次（活满或斩五妖王）",
+      "stat": "wins",
+      "target": 1
+    },
+    {
+      "id": "win_5",
+      "name": "夜夜不坠",
+      "desc": "通关五次",
+      "stat": "wins",
+      "target": 5
+    },
+    {
+      "id": "boss_3",
+      "name": "斩王三尊",
+      "desc": "累计斩妖王 3 只",
+      "stat": "total_boss",
+      "target": 3
+    },
+    {
+      "id": "full_load",
+      "name": "满配出行",
+      "desc": "单夜带满 4 件法宝",
+      "stat": "max_weapons",
+      "target": 4
+    },
+    {
+      "id": "weapon_max",
+      "name": "阶位圆满",
+      "desc": "把一件法宝养到五阶",
+      "stat": "max_weapon_level",
+      "target": 5
+    },
+    {
+      "id": "coins_1000",
+      "name": "万宝楼常客",
+      "desc": "累计入账灵石 1000",
+      "stat": "coins_earned",
+      "target": 1000
+    },
+    {
+      "id": "level_60",
+      "name": "修为六十",
+      "desc": "单夜修为到 60",
+      "stat": "best_level",
+      "target": 60
+    },
+    {
+      "id": "two_chars",
+      "name": "三身各显",
+      "desc": "用过 2 个不同身份",
+      "stat": "character_count",
+      "target": 2
+    }
+  ]
+}

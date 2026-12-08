@@ -5,104 +5,56 @@ Exit code 0 = all checks pass. Writes tools/qa/judge-report.json.
 
 Usage:
     python tools/qa/loop_judge.py            # full run
-    python tools/qa/loop_judge.py --fast     # skip the 240-frame headless run
+    python tools/qa/loop_judge.py --fast     # skip the 300-frame battle smoke
     python tools/qa/loop_judge.py --json     # print the report to stdout
 """
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import re
-import struct
 import subprocess
+import shutil
+import tempfile
 import sys
 import time
 from pathlib import Path
+from wave import Error as WaveError, open as open_wav
 
 ROOT = Path(__file__).resolve().parents[2]
 QA_DIR = ROOT / "tools" / "qa"
 REPORT_PATH = QA_DIR / "judge-report.json"
 
-GODOT = os.environ.get(
-    "GODOT_BIN",
-    "D:/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe",
-)
+GODOT = (os.environ.get("GODOT_BIN") or shutil.which("godot") or shutil.which("godot4")
+         or "D:/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe")
+TEST_ENV = dict(os.environ)
+MANIFEST_PATH = ROOT / "assets" / "manifest.json"
 
 # 编辑器插件的已知无害噪音（见 HANDOVER §3）
 NOISE = re.compile(r"Out of bounds", re.IGNORECASE)
 IMPORT_BAD = re.compile(r"Parse Error|Failed to load|non-existent", re.IGNORECASE)
 RUNTIME_BAD = re.compile(r"SCRIPT ERROR|SHADER ERROR|no animation")
 
-# 素材契约规格表：改素材只改这里
-ASSET_SPEC = {
-    "assets/hero/ninja_sheet.png": {"size": (64, 64), "note": "4x4 方向行走表，禁止换成图标九宫格（坑 #10）"},
-    "assets/hero/char_shou_shan_sheet.png": {"size": (128, 128), "note": "守山人 32px 格重画表（每方向独立归一）"},
-    "assets/hero/char_fu_sheet.png": {"size": (128, 128), "note": "符修 32px 格行走表"},
-    "assets/hero/char_jian_sheet.png": {"size": (128, 128), "note": "剑修 32px 格行走表"},
-    "assets/hero/char_dan_sheet.png": {"size": (128, 128), "note": "丹修 32px 格行走表"},
-    "assets/ui/cover.png": {"size": (1920, 1080), "note": "封面 16:9"},
-    "assets/ui/menu_bg.png": {"size": (1920, 1080), "note": "菜单背景 16:9", "optional": True},
-    "assets/ui/gameover_bg.png": {"size": (1920, 1080), "note": "结算背景 16:9", "optional": True},
-    "assets/ui/portrait_shou_shan.png": {"size": (96, 96), "note": "角色选卡头像（主角表 col0 row0 正面待机）"},
-    "assets/ui/portrait_fu_xiu.png": {"size": (96, 96), "note": "角色选卡头像（从用户交付的方向表抽正面格）"},
-    "assets/ui/portrait_jian_xiu.png": {"size": (96, 96), "note": "同上"},
-}
+def asset_manifest():
+    return json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))["assets"]
 
 
-def read_image_size(path: Path):
-    """零依赖读取 png/jpg 尺寸。"""
-    with path.open("rb") as fh:
-        head = fh.read(32)
-        if head[:8] == b"\x89PNG\r\n\x1a\n":
-            w, h = struct.unpack(">II", head[16:24])
-            return (w, h)
-        if head[:2] == b"\xff\xd8":
-            fh.seek(2)
-            while True:
-                b = fh.read(1)
-                if not b:
-                    return None
-                if b != b"\xff":
-                    continue
-                marker = fh.read(1)
-                while marker == b"\xff":
-                    marker = fh.read(1)
-                if marker in (b"\xc0", b"\xc1", b"\xc2", b"\xc3"):
-                    fh.read(3)
-                    h, w = struct.unpack(">HH", fh.read(4))
-                    return (w, h)
-                seg = fh.read(2)
-                if len(seg) < 2:
-                    return None
-                fh.seek(struct.unpack(">H", seg)[0] - 2, os.SEEK_CUR)
-        if head[:4] == b"RIFF" and head[8:12] == b"WEBP":
-            fmt = head[12:16]
-            if fmt == b"VP8X":
-                w = int.from_bytes(head[24:27], "little") + 1
-                h = int.from_bytes(head[27:30], "little") + 1
-                return (w, h)
-            if fmt == b"VP8 ":
-                w = int.from_bytes(head[26:28], "little") & 0x3FFF
-                h = int.from_bytes(head[28:30], "little") & 0x3FFF
-                return (w, h)
-    return None
+def check_godot_test(name, marker, check_id, env=None):
+    code, out, secs = run_godot(["--fixed-fps", "60", "--script", "res://" + name], env=env)
+    bad = [line for line in out.splitlines() if RUNTIME_BAD.search(line)
+           or ("ERROR:" in line and "Failed to read the root certificate store" not in line)]
+    info = [line for line in out.splitlines() if marker in line]
+    return {"id": check_id, "determinism": "assert", "pass": code == 0 and bool(info) and not bad,
+            "bad_lines": bad[:10] or ([] if info else out.splitlines()[-10:]),
+            "info": info, "seconds": round(secs, 1)}
 
 
-def sha256_of(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
-def run_godot(args, timeout=420):
+def run_godot(args, timeout=100, env=None):
     cmd = [GODOT, "--headless", "--path", str(ROOT)] + args
     started = time.time()
     try:
-        proc = subprocess.run(cmd, capture_output=True, timeout=timeout)
+        proc = subprocess.run(cmd, capture_output=True, timeout=timeout, env=env or TEST_ENV)
         out = (proc.stdout or b"").decode("utf-8", "replace") + (proc.stderr or b"").decode("utf-8", "replace")
         return proc.returncode, out, time.time() - started
     except subprocess.TimeoutExpired as exc:
@@ -129,196 +81,6 @@ def check_import():
     }
 
 
-def check_runtime(frames=240):
-    code, out, secs = run_godot(["--quit-after", str(frames)])
-    if code == "missing":
-        return {"id": "headless-runtime", "determinism": "grep", "pass": False,
-                "reason": "找不到 Godot 可执行文件", "godot": GODOT}
-    bad = [ln for ln in out.splitlines() if RUNTIME_BAD.search(ln)]
-    return {
-        "id": "headless-runtime",
-        "determinism": "grep",
-        "pass": code == 0 and not bad,
-        "exit_code": code,
-        "frames": frames,
-        "bad_count": len(bad),
-        "bad_lines": bad[:10],
-        "seconds": round(secs, 1),
-    }
-
-
-def check_script_parse():
-    """全量解析每个 .gd。
-
-    --import 不会编译脚本，未被场景引用的坏脚本抓不到（2026-09-22 反向测试发现）。
-    这里用一个 SceneTree 脚本 load() 全部 .gd 逼 Godot 解析，再抓 stderr 的确定信号。
-    """
-    code, out, secs = run_godot(["--script", "res://tools/qa/check_scripts.gd"])
-    if code == "missing":
-        return {"id": "script-parse", "determinism": "grep", "pass": False,
-                "reason": "找不到 Godot 可执行文件", "godot": GODOT}
-    bad = [ln for ln in out.splitlines()
-           if re.search(r"Parse Error|Failed to load script|SCRIPT ERROR", ln)]
-    match = re.search(r"SCRIPT_CHECK_LOADED=(\d+)", out)
-    return {
-        "id": "script-parse",
-        "determinism": "grep",
-        "pass": not bad,
-        "loaded": int(match.group(1)) if match else None,
-        "bad_count": len(bad),
-        "bad_lines": bad[:10],
-        "seconds": round(secs, 1),
-    }
-
-
-def check_kill_credit():
-    """功能回归：精确斩妖归属（P6）。
-
-    用 tools/qa/check_kill_credit.gd 起真实场景，造怪分别带/不带 source 打死，
-    断言只有致命一击的法宝 +1、来源不明时兜底给所有法宝。
-    """
-    code, out, secs = run_godot(["--script", "res://tools/qa/check_kill_credit.gd"])
-    if code == "missing":
-        return {"id": "kill-credit", "determinism": "assert", "pass": False,
-                "reason": "找不到 Godot 可执行文件", "godot": GODOT}
-    bad = [ln for ln in out.splitlines() if "KILLCHECK FAIL" in ln]
-    passed = "KILLCHECK PASS" in out
-    return {
-        "id": "kill-credit",
-        "determinism": "assert",
-        "pass": passed and not bad,
-        "bad_count": len(bad),
-        "bad_lines": bad[:10],
-        "seconds": round(secs, 1),
-    }
-
-
-def check_achievements():
-    """功能回归：成就系统（P7）——累计统计、达成解锁、不重复解锁、成就页可列。
-
-    测试会临时改写 user://records.json 并在结束时恢复（玩家真实进度不受影响）。
-    """
-    code, out, secs = run_godot(["--script", "res://tools/qa/check_achievements.gd"])
-    if code == "missing":
-        return {"id": "achievements", "determinism": "assert", "pass": False,
-                "reason": "找不到 Godot 可执行文件", "godot": GODOT}
-    bad = [ln for ln in out.splitlines() if "ACHIEVE FAIL" in ln]
-    return {
-        "id": "achievements",
-        "determinism": "assert",
-        "pass": "ACHIEVE PASS" in out and not bad,
-        "bad_count": len(bad),
-        "bad_lines": bad[:10],
-        "seconds": round(secs, 1),
-    }
-
-
-def check_settings():
-    """功能回归：设置菜单（P7）——3 个滑杆写存档并实时生效，身份选择器可选并持久化。"""
-    code, out, secs = run_godot(["--script", "res://tools/qa/check_settings.gd"])
-    if code == "missing":
-        return {"id": "settings-ui", "determinism": "assert", "pass": False,
-                "reason": "找不到 Godot 可执行文件", "godot": GODOT}
-    bad = [ln for ln in out.splitlines() if "SETTINGS FAIL" in ln]
-    return {
-        "id": "settings-ui",
-        "determinism": "assert",
-        "pass": "SETTINGS PASS" in out and not bad,
-        "bad_count": len(bad),
-        "bad_lines": bad[:10],
-        "seconds": round(secs, 1),
-    }
-
-
-def check_skill_slots():
-    """功能回归：法宝替换 / 技能切换（2026-10-01 用户实测报过「换技能反而把技能丢了」）。
-
-    判据脚本 tools/qa/check_skill_slots.gd：切技能只动该槽；换法宝必须原位替换、
-    其它格的技能不许错位（原来的 drop+add 会追加到末尾导致键位整体错位）。
-    """
-    code, out, secs = run_godot(["--script", "res://tools/qa/check_skill_slots.gd"])
-    if code == "missing":
-        return {"id": "skill-slots", "determinism": "assert", "pass": False,
-                "reason": "找不到 Godot 可执行文件", "godot": GODOT}
-    bad = [ln for ln in out.splitlines() if "SKILLSLOT FAIL" in ln]
-    return {
-        "id": "skill-slots",
-        "determinism": "assert",
-        "pass": "SKILLSLOT PASS" in out and not bad,
-        "bad_count": len(bad),
-        "bad_lines": bad[:10],
-        "seconds": round(secs, 1),
-    }
-
-def check_characters():
-    """功能回归：多角色（P7）——签名法宝 / 属性倍率 / 配色 / 存档回读 / 非法 id 回退。
-
-    测法：复用战斗场景里现成的玩家，把面板重置到商店升级后的基准再重放身份，
-    避免（a）商店升级干扰绝对值断言（b）独立实例化 player.tscn 时 %唯一名 解析不到。
-    """
-    code, out, secs = run_godot(["--script", "res://tools/qa/check_characters.gd"])
-    if code == "missing":
-        return {"id": "characters", "determinism": "assert", "pass": False,
-                "reason": "找不到 Godot 可执行文件", "godot": GODOT}
-    bad = [ln for ln in out.splitlines() if "CHARS FAIL" in ln]
-    return {
-        "id": "characters",
-        "determinism": "assert",
-        "pass": "CHARS PASS" in out and not bad,
-        "bad_count": len(bad),
-        "bad_lines": bad[:10],
-        "seconds": round(secs, 1),
-    }
-
-
-def check_skills():
-    """功能回归：14 个神通逐个施放（P7 每把法宝 2 个 + 2 个融合）。
-
-    解析通过不代表放得出来：这里把每件法宝的每个可换神通都设为激活并施放，
-    断言扣了灵力、且新神通真的产生对应状态（疾奔计时 / 外放剑刃 / 火域 / 蓄雷 / 穿透梭 / 引爆），
-    并校验融合神通"两把法宝都在场"的门槛（不满足必须拒绝激活）。
-    """
-    code, out, secs = run_godot(["--script", "res://tools/qa/check_skills.gd"])
-    if code == "missing":
-        return {"id": "skills-cast", "determinism": "assert", "pass": False,
-                "reason": "找不到 Godot 可执行文件", "godot": GODOT}
-    bad = [ln for ln in out.splitlines() if "SKILLS FAIL" in ln]
-    cast = re.search(r"casted=(\d+)", out)
-    return {
-        "id": "skills-cast",
-        "determinism": "assert",
-        "pass": "SKILLS PASS" in out and not bad,
-        "casted": int(cast.group(1)) if cast else None,
-        "bad_count": len(bad),
-        "bad_lines": bad[:10],
-        "seconds": round(secs, 1),
-    }
-
-
-def check_weapons():
-    """功能回归：6 把法宝的被动 / 技能 / 进化 / 归属（P6）。
-
-    默认的 --quit-after 停在开局选择界面，法宝根本不会跑；这里用 tools/qa/check_weapons.gd
-    装上全部法宝跑真实帧，并直接驱动命中回调验证伤害与斩妖归属。
-    """
-    code, out, secs = run_godot(["--script", "res://tools/qa/check_weapons.gd"])
-    if code == "missing":
-        return {"id": "weapons-smoke", "determinism": "assert", "pass": False,
-                "reason": "找不到 Godot 可执行文件", "godot": GODOT}
-    bad = [ln for ln in out.splitlines() if "WEAPONS FAIL" in ln]
-    passed = "WEAPONS PASS" in out
-    info = [ln.strip() for ln in out.splitlines() if "WEAPONS INFO" in ln]
-    return {
-        "id": "weapons-smoke",
-        "determinism": "assert",
-        "pass": passed and not bad,
-        "bad_count": len(bad),
-        "bad_lines": bad[:10],
-        "info": info,
-        "seconds": round(secs, 1),
-    }
-
-
 def check_fx_entry():
     """震屏 / 定帧必须走 VFX 统一入口（VFX.shake / VFX.hitstop）。
 
@@ -328,8 +90,8 @@ def check_fx_entry():
     统一入口才能统一强度（CAMERA_SHAKE_GAIN）与统一限流。
     """
     bad = []
-    for path in sorted(ROOT.glob("*.gd")):
-        if path.name == "vfx.gd":
+    for path in sorted((ROOT / "scripts").rglob("*.gd")):
+        if path.name == "VfxService.gd":
             continue
         for i, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
             code = line.split("#", 1)[0]
@@ -345,61 +107,11 @@ def check_fx_entry():
 
 
 def check_hero_columns():
-    """主角四向走路用的精灵表列必须「帧间自洽 + 朝向正确」。
-
-    踩过：修仙化换表后，右向列（col3）的 row0 与其余 3 帧朝向相反且整体右移 2px，
-    而左向是镜像 col3 —— 于是往左往右走都像"边走边转身"（人眼很难发现，质心一量就出来）。
-    校验逻辑在 tools/qa/check_hero_columns.py（零依赖 PNG 解码 + 质心分析）。
-    """
-    script = ROOT / "tools" / "qa" / "check_hero_columns.py"
-    if not script.exists():
-        return {"id": "hero-columns", "determinism": "assert", "pass": True, "reason": "无校验脚本，跳过"}
-    started = time.time()
-    try:
-        proc = subprocess.run([sys.executable, str(script)], capture_output=True, cwd=str(ROOT), timeout=120)
-        out = (proc.stdout or b"").decode("utf-8", "replace") + (proc.stderr or b"").decode("utf-8", "replace")
-    except Exception as exc:  # noqa: BLE001
-        return {"id": "hero-columns", "determinism": "assert", "pass": False,
-                "reason": "跑不动 check_hero_columns.py：%s" % exc}
-    bad = [ln.strip() for ln in out.splitlines() if "HEROCOL FAIL" in ln]
-    return {
-        "id": "hero-columns",
-        "determinism": "assert",
-        "pass": "HEROCOL PASS" in out and not bad,
-        "bad_count": len(bad),
-        "bad_lines": bad[:5],
-        "info": [ln.strip() for ln in out.splitlines() if "col" in ln][:4],
-        "seconds": round(time.time() - started, 1),
-    }
-
-
-def check_touch():
-    """功能回归：触屏操作（P2b）。
-
-    本机没有触摸屏，用环境变量 MS_TOUCH=1 强制开启触屏层，
-    再断言摇杆方向（含模拟量/死区）、松手归零、神通按钮能放技能、触屏时隐藏按键提示。
-    """
-    env = dict(os.environ)
-    env["MS_TOUCH"] = "1"
-    cmd = [GODOT, "--headless", "--path", str(ROOT), "--script", "res://tools/qa/check_touch.gd"]
-    started = time.time()
-    try:
-        proc = subprocess.run(cmd, capture_output=True, timeout=300, env=env)
-    except FileNotFoundError:
-        return {"id": "touch-controls", "determinism": "assert", "pass": False,
-                "reason": "找不到 Godot 可执行文件", "godot": GODOT}
-    except subprocess.TimeoutExpired:
-        return {"id": "touch-controls", "determinism": "assert", "pass": False, "reason": "超时"}
-    out = (proc.stdout or b"").decode("utf-8", "replace") + (proc.stderr or b"").decode("utf-8", "replace")
-    bad = [ln for ln in out.splitlines() if "TOUCH FAIL" in ln]
-    return {
-        "id": "touch-controls",
-        "determinism": "assert",
-        "pass": "TOUCH PASS" in out and not bad,
-        "bad_count": len(bad),
-        "bad_lines": bad[:10],
-        "seconds": round(time.time() - started, 1),
-    }
+    proc = subprocess.run([sys.executable, str(QA_DIR / "check_hero_columns.py")],
+                          cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20)
+    output = proc.stdout.splitlines() + proc.stderr.splitlines()
+    return {"id": "hero-columns", "determinism": "contract", "pass": proc.returncode == 0,
+            "bad_lines": output if proc.returncode != 0 else [], "info": output if proc.returncode == 0 else []}
 
 
 def check_font_coverage():
@@ -432,82 +144,113 @@ def check_font_coverage():
 
 
 def check_asset_contract():
+    from PIL import Image
     problems = []
     checked = []
-    for rel, spec in ASSET_SPEC.items():
-        path = ROOT / rel
-        if not path.exists():
-            if spec.get("optional"):
+    manifest = asset_manifest()
+    if len(manifest) != 75:
+        problems.append("清单应含 75 项资源")
+    for asset_id, asset in manifest.items():
+        path = ROOT / "assets" / asset["path"]
+        checked.append({"id": asset_id, "path": asset["path"]})
+        try:
+            if path.suffix == ".wav":
+                with open_wav(str(path), "rb") as wav:
+                    if wav.getnframes() <= 0 or wav.getframerate() <= 0:
+                        problems.append(f"{asset_id}: 无音频帧")
                 continue
-            problems.append(f"{rel}: 文件不存在")
-            continue
-        size = read_image_size(path)
-        if size is None:
-            problems.append(f"{rel}: 无法读取尺寸（格式不支持）")
-            continue
-        checked.append({"path": rel, "size": list(size), "expected": list(spec["size"]),
-                        "sha256": sha256_of(path)[:16]})
-        if size != tuple(spec["size"]):
-            problems.append(f"{rel}: 尺寸 {size[0]}x{size[1]} != 期望 {spec['size'][0]}x{spec['size'][1]}（{spec['note']}）")
-    return {
-        "id": "asset-contract",
-        "determinism": "contract",
-        "pass": not problems,
-        "checked": checked,
-        "problems": problems,
-    }
+            with Image.open(path) as img:
+                if img.size != tuple(asset["size"]) or img.mode != asset["mode"]:
+                    problems.append(f"{asset_id}: 原图尺寸或颜色模式与清单不符")
+                if asset["category"] in {"hero", "mob"} and asset.get("grid"):
+                    grid = asset["grid"]
+                    alpha = img.getchannel("A")
+                    width, height = grid["cell"]
+                    for row in range(grid["rows"]):
+                        for col in range(grid["cols"]):
+                            box = (col * width, row * height, (col + 1) * width, (row + 1) * height)
+                            if alpha.crop(box).getbbox() is None:
+                                problems.append(f"{asset_id}: 第 {row + 1} 行第 {col + 1} 列为空")
+            if asset_id.startswith("bg."):
+                settings = path.with_suffix(".png.import").read_text(encoding="utf-8")
+                if "compress/mode=1" not in settings or "compress/lossy_quality=0.88" not in settings:
+                    problems.append(f"{asset_id}: 背景压缩参数已变化")
+        except (OSError, ValueError, WaveError) as exc:
+            problems.append(f"{asset_id}: {exc}")
+    return {"id": "asset-source", "determinism": "contract", "pass": not problems,
+            "checked": checked, "problems": problems}
 
 
 def check_import_hygiene():
-    pngs = [p for p in ROOT.glob("assets/**/*.png")]
-    imports = [p for p in ROOT.glob("assets/**/*.png.import")]
+    sources = [p for p in ROOT.glob("assets/**/*") if p.suffix in {".png", ".wav"}]
+    imports = list(ROOT.glob("assets/**/*.import"))
     orphans = [str(p.relative_to(ROOT)) for p in imports if not p.with_suffix("").exists()]
-    missing = [str(p.relative_to(ROOT)) for p in pngs if not Path(str(p) + ".import").exists()]
+    missing = [str(p.relative_to(ROOT)) for p in sources if not Path(str(p) + ".import").exists()]
     return {
         "id": "import-hygiene",
         "determinism": "filesystem",
-        "pass": not missing,
-        "png_count": len(pngs),
+        "pass": not missing and not orphans,
+        "asset_count": len(sources),
         "orphan_imports": orphans,
         "missing_imports": missing,
         "warnings": [f"孤儿 .import：{o}" for o in orphans],
     }
 
 
-def check_sprite_refs():
-    """balance.gd 里引用的贴图路径必须真实存在（坑 #10 的机器版）。"""
-    balance = ROOT / "balance.gd"
-    if not balance.exists():
-        return {"id": "sprite-refs", "determinism": "filesystem", "pass": True, "reason": "无 balance.gd，跳过"}
-    text = balance.read_text(encoding="utf-8", errors="replace")
-    refs = sorted(set(re.findall(r'res://([A-Za-z0-9_./\-]+\.(?:png|webp|jpg))', text)))
-    missing = [r for r in refs if not (ROOT / r).exists()]
-    return {
-        "id": "sprite-refs",
-        "determinism": "filesystem",
-        "pass": not missing,
-        "ref_count": len(refs),
-        "missing": missing,
-    }
+def check_boundaries():
+    problems = []
+    engine_bindings = re.compile(r"/root/Game|get_tree\(|get_node(?:_or_null)?\(|extends (?:Node|Area2D|CharacterBody2D)")
+    for path in (ROOT / "scripts" / "core").glob("*.gd"):
+        text = path.read_text(encoding="utf-8")
+        if engine_bindings.search(text):
+            problems.append(f"{path.name}: 核心层直接引用了场景树")
+    for path in (ROOT / "scripts").rglob("*.gd"):
+        if path.name == "AssetRegistry.gd":
+            continue
+        text = path.read_text(encoding="utf-8")
+        if re.search(r'res://assets/(?!manifest\.json)', text):
+            problems.append(f"{path.name}: 绕过 AssetRegistry 访问素材")
+    return {"id": "layer-boundaries", "determinism": "filesystem",
+            "pass": not problems, "problems": problems}
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--fast", action="store_true", help="跳过 240 帧 headless 运行")
+    parser.add_argument("--fast", action="store_true", help="跳过 300 帧战斗冒烟")
     parser.add_argument("--json", action="store_true", help="把报告打到 stdout")
     args = parser.parse_args()
 
-    checks = [check_import(), check_script_parse(), check_kill_credit(), check_weapons(),
-              check_skills(), check_skill_slots(), check_characters(), check_settings(), check_achievements(),
-              check_asset_contract(), check_import_hygiene(), check_sprite_refs(),
-              check_touch(), check_hero_columns(), check_fx_entry(), check_font_coverage()]
-    if not args.fast:
-        checks.insert(1, check_runtime())
+    with tempfile.TemporaryDirectory(prefix="no-retreat-qa-") as profile:
+        # Settings and achievement regressions write records. Give them an isolated user://.
+        TEST_ENV.update({"APPDATA": profile, "XDG_DATA_HOME": profile, "XDG_CONFIG_HOME": profile,
+                         "NO_RETREAT_QA_SAVE": str(Path(profile) / "records.json")})
+        checks = [
+            check_import(),
+            check_godot_test("tests/test_core_backend.gd", "CORE PASS", "core-backend"),
+            check_godot_test("tests/test_asset_contract.gd", "ASSET PASS: 75/75", "asset-contract"),
+        ]
+        if not args.fast:
+            checks.append(check_godot_test("tests/test_smoke_run.gd", "SMOKE PASS: 300", "battle-smoke"))
+        for script, marker, key in [
+            ("check_scripts", "SCRIPT_CHECK_LOADED=", "script-parse"),
+            ("check_kill_credit", "KILLCHECK PASS", "kill-credit"),
+            ("check_weapons", "WEAPONS PASS", "weapons-smoke"),
+            ("check_skills", "SKILLS PASS", "skills-cast"),
+            ("check_skill_slots", "SKILLSLOT PASS", "skill-slots"),
+            ("check_characters", "CHARS PASS", "characters"),
+            ("check_settings", "SETTINGS PASS", "settings-ui"),
+            ("check_achievements", "ACHIEVE PASS", "achievements"),
+            ("check_touch", "TOUCH PASS", "touch-controls"),
+        ]:
+            env = dict(TEST_ENV, MS_TOUCH="1") if key == "touch-controls" else TEST_ENV
+            checks.append(check_godot_test(f"tools/qa/{script}.gd", marker, key, env))
+        checks += [check_asset_contract(), check_hero_columns(), check_import_hygiene(), check_boundaries(),
+                   check_fx_entry(), check_font_coverage()]
 
     failed = [c for c in checks if not c.get("pass")]
     warnings = [w for c in checks for w in c.get("warnings", [])]
     report = {
-        "judge": "my-survivors L0 (smoke + asset contract)",
+        "judge": "No Retreat Godot regression gate",
         "round_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "root": str(ROOT),
         "verdict": "pass" if not failed else "fail",
@@ -534,7 +277,7 @@ def main():
         if c["id"] == "skill-slots":
             extra = " (法宝替换原位 / 技能槽不错位)"
         if c["id"] == "characters":
-            extra = " (3 身份: 签名法宝/属性/配色/回退)"
+            extra = " (4 身份的签名法宝、属性与外观)"
         if c["id"] == "skills-cast":
             extra = " (14 个神通逐个施放 + 融合门槛)"
         if c["id"] == "weapons-smoke":
@@ -543,21 +286,21 @@ def main():
                 print(f"       {line}")
         if c["id"] == "fx-entry":
             extra = " (震屏/定帧统一入口)"
-        if c["id"] == "hero-columns":
-            extra = " (四向走路列自洽+朝向)"
         if c["id"] == "touch-controls":
             extra = " (触屏摇杆/神通按钮)"
         if c["id"] == "font-coverage":
             extra = " (中文字体子集覆盖全仓文案)"
             for line in c.get("info", [])[:1]:
                 print(f"       {line}")
-        if c["id"] == "asset-contract":
+        if c["id"] == "asset-source":
             extra = f" ({len(c.get('checked', []))} 项)"
         if c["id"] == "import-hygiene":
-            extra = f" (png={c.get('png_count')}, 孤儿={len(c.get('orphan_imports', []))})"
+            extra = f" (资源={c.get('asset_count')}, 孤儿={len(c.get('orphan_imports', []))})"
         if c["id"] == "sprite-refs":
             extra = f" (引用 {c.get('ref_count', 0)} 个)"
         print(f"[{mark}] {c['id']}{extra}")
+        for line in c.get("bad_lines", [])[:5]:
+            print(f"       {line}")
         for p in c.get("problems", [])[:5]:
             print(f"       - {p}")
         for w in c.get("warnings", [])[:5]:

@@ -1,95 +1,54 @@
 extends SceneTree
 
-## 多角色（P7）回归：
-##   1) 每个身份的属性倍率 / 签名法宝 / 配色都要生效
-##   2) 存档回读一致；非法 id 自动回退默认身份
-## 测法：复用战斗场景里现成的玩家，把面板重置到"商店升级后"的基准再重放身份
-##      （避免独立实例化 player.tscn 时 %唯一名 解析不到的问题）
-## 结束时会把身份还原成测试前的值。
-## 用法：--headless --script res://tools/qa/check_characters.gd，末行 CHARS PASS / FAIL
-
 const CASES := [
-	{"id": "shou_shan", "extra": "", "hp_ratio": 1.0, "rate": 1.0, "mana": 1.0},
-	{"id": "fu_xiu", "extra": "mine", "hp_ratio": 0.75, "rate": 1.0, "mana": 1.4},
-	{"id": "jian_xiu", "extra": "orbit_blade", "hp_ratio": 1.0, "rate": 1.25, "mana": 1.0},
-	{"id": "__bogus__", "extra": "", "hp_ratio": 1.0, "rate": 1.0, "mana": 1.0},
+	{"id": "shou_shan", "signature": "", "rank": 4, "hp": 1.0, "rate": 1.0, "mana": 1.0},
+	{"id": "fu_xiu", "signature": "mine", "rank": 3, "hp": 0.75, "rate": 1.0, "mana": 1.4},
+	{"id": "jian_xiu", "signature": "orbit_blade", "rank": 3, "hp": 1.0, "rate": 1.25, "mana": 1.0},
+	{"id": "dan_xiu", "signature": "aura", "rank": 3, "hp": 1.3, "rate": 0.9, "mana": 1.0},
 ]
-
-var _fails: Array = []
-var _orig_char := ""
-var _f := 0
+var _failures: Array[String]
 
 
 func _initialize() -> void:
-	_orig_char = SaveGame.get_character()
-	change_scene_to_file("res://survivors_game.tscn")
+	_run.call_deferred()
 
 
-func _fail(m: String) -> void:
-	_fails.append(m)
-
-
-func _process(_delta: float) -> bool:
-	if _f < 4:
-		_f += 1
-		return false
-	var game = root.get_node_or_null("Game")
-	if game == null:
-		print("CHARS FAIL: 等不到 /root/Game")
-		return true
-	var player = game.get_node_or_null("Player")
-	if player == null:
-		print("CHARS FAIL: 找不到 Player")
-		return true
-	for case in CASES:
+func _run() -> void:
+	var previous: String = SaveGame.get_character()
+	var base_hp: float = Balance.PLAYER_MAX_HEALTH + Balance.SHOP_HP_PER_LEVEL * SaveGame.get_upgrade_level("hp")
+	var registry: Node = root.get_node("AssetRegistry")
+	for case: Dictionary in CASES:
 		var id: String = str(case["id"])
-		_reset_for(player, id)
-		_check(player, id, case, float(Balance.PLAYER_MAX_HEALTH) + Balance.SHOP_HP_PER_LEVEL * SaveGame.get_upgrade_level("hp"))
-	SaveGame.set_character(_orig_char)   # 还原用户原来的选择
-	if _fails.is_empty():
+		SaveGame.set_character(id)
+		if change_scene_to_file("res://survivors_game.tscn") != OK:
+			_failures.append("battle scene failed for " + id)
+			break
+		await scene_changed
+		var player: CharacterBody2D = current_scene.player
+		_expect(SaveGame.get_character() == id and Characters.current_id() == id, id, "save round trip")
+		_expect(not paused and current_scene.get_node_or_null("StartSelectUI") == null, id, "no starting weapon popup")
+		var sword: Dictionary = player.get_weapon("shuriken")
+		_expect(sword.get("level") == case["rank"], id, "starting flying sword rank")
+		var signature: String = str(case["signature"])
+		if signature.is_empty():
+			_expect(player.weapon_count() == 1, id, "one starting weapon")
+		else:
+			_expect(player.get_weapon(signature).get("level") == Balance.SIGNATURE_LEVEL, id, "signature weapon rank")
+		_expect(absf(player.max_health - base_hp * float(case["hp"])) < 1.0, id, "health multiplier")
+		_expect(is_equal_approx(player.fire_rate_mult, float(case["rate"])), id, "attack speed multiplier")
+		_expect(is_equal_approx(player.mana_max, float(case["mana"]) * Balance.MANA_MAX), id, "mana multiplier")
+		var hero_frames: SpriteFrames = player.get_node("Hero")._sprite.sprite_frames
+		_expect(hero_frames == registry.build_hero_frames("hero." + id), id, "unique visual sheet")
+	SaveGame.set_character("__bogus__")
+	_expect(Characters.current_id() == Characters.DEFAULT_ID, "__bogus__", "fallback identity")
+	SaveGame.set_character(previous)
+	for failure: String in _failures:
+		printerr("CHARS FAIL: ", failure)
+	if _failures.is_empty():
 		print("CHARS PASS")
-	else:
-		for m in _fails:
-			print("CHARS FAIL: ", m)
-		print("CHARS FAIL")
-	return true
+	quit(0 if _failures.is_empty() else 1)
 
 
-## 把玩家面板重置到"商店升级后"的基准，再套用指定身份
-func _reset_for(player, id: String) -> void:
-	SaveGame.set_character(id)
-	player.weapons = []
-	player.add_weapon("shuriken")   # 基础法宝：每个身份都自带（对应 _ready 的行为）
-	player.max_health = float(Balance.PLAYER_MAX_HEALTH) + Balance.SHOP_HP_PER_LEVEL * SaveGame.get_upgrade_level("hp")
-	player.speed_mult = 1.0 + Balance.SHOP_SPD_PER_LEVEL * SaveGame.get_upgrade_level("spd")
-	player.fire_rate_mult = 1.0
-	player.mana_max = Balance.MANA_MAX
-	player._char = Characters.current_def()
-	player._apply_character()
-
-
-func _check(player, id: String, case: Dictionary, base_hp: float) -> void:
-	var def: Dictionary = Characters.get_def(id)
-	if id == "__bogus__":
-		if String(def["id"]) != Characters.DEFAULT_ID:
-			_fail("非法身份没有回退到默认身份")
-		return
-	var extra: String = str(case["extra"])
-	if extra == "":
-		if player.weapons.size() != 1 or String(player.weapons[0]["id"]) != "shuriken":
-			_fail(id + ": 应该只有本命飞剑一把")
-	elif not player.has_weapon(extra):
-		_fail(id + ": 签名法宝 " + extra + " 没有自动获得")
-	var expect_hp: float = base_hp * float(case["hp_ratio"])
-	if absf(float(player.max_health) - expect_hp) > 1.0:
-		_fail("%s: 血量不符 期望 %.0f 实际 %.0f" % [id, expect_hp, player.max_health])
-	if absf(float(player.fire_rate_mult) - float(case["rate"])) > 0.02:
-		_fail("%s: 射速倍率不符 期望 %.2f 实际 %.2f" % [id, float(case["rate"]), player.fire_rate_mult])
-	var mana_ratio: float = float(player.mana_max) / float(Balance.MANA_MAX)
-	if absf(mana_ratio - float(case["mana"])) > 0.02:
-		_fail("%s: 灵力倍率不符 期望 %.2f 实际 %.2f" % [id, mana_ratio])
-	var tint: Color = def.get("tint", Color(1, 1, 1))
-	if id != "shou_shan" and tint == Color(1, 1, 1):
-		_fail(id + ": 配色没有区分")
-	if SaveGame.get_character() != id:
-		_fail(id + ": 存档回读不一致")
+func _expect(condition: bool, id: String, expectation: String) -> void:
+	if not condition:
+		_failures.append("%s: %s" % [id, expectation])

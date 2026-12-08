@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://fire_field.gd" id="1_fire"]
+[ext_resource type="Script" path="res://scripts/entities/FireFieldActor.gd" id="1_fire"]
 
 [node name="FireField" type="Area2D"]
 z_index = 1

@@ -15,6 +15,7 @@ var _player: Node
 var _fails: Array = []
 var _stage := 0
 var _casted := 0
+var _casted_ids: Dictionary
 
 
 func _initialize() -> void:
@@ -35,9 +36,6 @@ func _process(_delta: float) -> bool:
 				return true
 			return false
 		_player = _game.get_node_or_null("Player")
-		var sel = _game.get_node_or_null("StartSelectUI")
-		if sel != null and sel.has_method("_choose"):
-			sel._choose("shuriken")
 		_player.max_health = 1000000.0
 		_player.health = 1000000.0
 		_stage = 1
@@ -70,18 +68,19 @@ func _cast_one(weapon_id: String, sid: String) -> void:
 	if not _player.set_active_skill(weapon_id, sid, false):
 		_fail("%s 无法激活自带神通 %s" % [weapon_id, sid])
 		return
-	var slot: int = _player.skill_slot_of(sid)
+	var slot: int = _player.loadout.slot_for(weapon_id)
 	if slot < 0:
 		_fail("%s 激活后找不到技能槽" % sid)
 		return
 	_player.mana = _player.mana_max
-	_player._skill_cd.clear()
+	_player.skills.tick(1000.0)
 	var mana0: float = _player.mana
 	_player.cast_skill(slot)
 	if _player.mana >= mana0:
 		_fail("神通 %s 施放没有消耗灵力" % sid)
 		return
 	_casted += 1
+	_casted_ids[sid] = true
 	# 新神通的状态断言
 	match sid:
 		"dash_blade":
@@ -130,8 +129,8 @@ func _check_fusion_gating() -> void:
 
 
 func _report() -> void:
-	if _casted < 12:
-		_fail("只成功施放了 %d 个神通，覆盖不足（期望 >= 12）" % _casted)
+	if _casted_ids.size() != Skills.LIST.size():
+		_fail("只成功施放了 %d 个神通，覆盖不足（期望 14 种）" % _casted_ids.size())
 	if _fails.is_empty():
 		print("SKILLS PASS casted=%d" % _casted)
 	else:

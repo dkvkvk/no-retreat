@@ -1,6 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://chain_lightning.gd" id="1_chain"]
+[ext_resource type="Script" path="res://scripts/systems/weapons/ChainLightningPassive.gd" id="1_chain"]
 
-[node name="ChainLightning" type="Node2D"]
+[node name="ChainLightning" type="Area2D"]
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
 script = ExtResource("1_chain")

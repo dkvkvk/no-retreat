@@ -60,13 +60,10 @@ func _setup() -> void:
 	if _player == null:
 		_fail("找不到 Player")
 		return
-	var sel = _game.get_node_or_null("StartSelectUI")
-	if sel != null and sel.has_method("_choose"):
-		sel._choose("shuriken")
 	_player.max_health = 1000000
 	_player.health = 1000000
 	_player.mana = _player.mana_max
-	_player._skill_cd.clear()
+	_player.skills.tick(1000.0)
 
 	var nodes: Array = get_nodes_in_group("touch_input")
 	if nodes.is_empty():

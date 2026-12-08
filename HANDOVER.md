@@ -12,7 +12,7 @@
 - 项目路径：`E:\games\my-survivors`（git 仓库，远端 `github.com/dkvkvk/my-survivors`，另有 upstream 指向 GDQuest 教程原仓库）
 - 引擎：Godot **4.7.2**，注意可执行文件在**目录**里：
   `D:\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe`（带控制台输出的版本是同目录 `_console.exe`）
-- 双击运行：项目根有 `直接运行游戏.bat` / `打开编辑器.bat`
+- 用 Godot 导入项目根目录的 `project.godot`，打开后按 F5 运行。
 - 主场景：`main_menu.tscn`（主菜单 → 开始游戏 → `survivors_game.tscn`）
 - 视口 1920×1080，渲染 `gl_compatibility`，全局纹理过滤 Nearest（像素风）
 

@@ -43,9 +43,6 @@ func _run() -> void:
 	if spawn_timer != null and spawn_timer is Timer:
 		spawn_timer.stop()          # 停掉刷怪，避免干扰计数
 	_game._boss_timer = 9999.0
-	var sel = _game.get_node_or_null("StartSelectUI")
-	if sel != null and sel.has_method("_choose"):
-		sel._choose("shuriken")     # 关掉开局选择界面并解除暂停
 	_player.add_weapon("aura")
 
 	var s0: int = int(_player.get_weapon("shuriken")["kills"])
@@ -74,5 +71,4 @@ func _kill_one(source: String) -> void:
 	var mob = load("res://mob.tscn").instantiate()
 	_game.add_child(mob)
 	mob.setup(Balance.pick_variant(Balance.WAVES[0]))
-	mob.died.connect(_game._on_mob_died)
 	mob.take_damage(99999, Vector2.ZERO, source)

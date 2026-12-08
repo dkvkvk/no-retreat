@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://d2m608gyssept"]
 
-[ext_resource type="Script" uid="uid://ojg88pe48jk5" path="res://mob.gd" id="1_xhyow"]
-[ext_resource type="Script" path="res://enemy_sprite.gd" id="2_esprite"]
+[ext_resource type="Script" uid="uid://ojg88pe48jk5" path="res://scripts/entities/EnemyActor.gd" id="1_xhyow"]
+[ext_resource type="Script" path="res://scripts/entities/EnemyVisual.gd" id="2_esprite"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_ypitm"]
 radius = 40.0

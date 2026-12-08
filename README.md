@@ -1,8 +1,8 @@
 # 不退（NO RETREAT）
 
-一款用 **Godot 4 + GDScript** 开发的 2D 割草幸存者游戏。操控像素小修士在被魔渊妖潮围山的**修仙青冥山**里求生：自动投掷本命飞剑、收集经验与灵石、升级三选一、死亡后在坊市万宝楼购买永久强化。
+一款用 **Godot 4 + GDScript** 开发的 2D 割草幸存者游戏。操控水墨手绘修士在被魔渊妖潮围山的**修仙青冥山**里求生：自动投掷本命飞剑、收集经验与灵石、升级三选一、死亡后在坊市万宝楼购买永久强化。
 
-**胜利条件**：活满 **15 分钟**，或击破 **3 只妖王**——站着不退才是活路。**全部美术素材为 CC0/OFL 可商用**。
+**胜利条件**：活满 **15 分钟**，或击破 **5 尊妖王**——站着不退才是活路。
 
 > ✅ **修仙化改版已完成**（2026-09-21）：**文案与系统命名**（法宝 / 神通 / 道法 / 坊市 / 妖物……）与**全部美术素材**（主角 / 妖物 / 瓦片 / 地面 / 图标 / 背景）均已换成中国修仙口径。
 > 世界观见 `WORLDVIEW.md`，改造清单见 `REFACTOR_XIANXIA.md`，素材清单见 `ASSETS.md`。
@@ -19,7 +19,7 @@
 主菜单还有**难度选择**（寻常 / 凶险 / 修罗）：难度影响怪物血量·接触伤害·刷怪密度，
 高难度给更多修为与灵石（×1.3 / ×1.7），存档记住。
 
-**三个身份**（主菜单选择，存档记住）：**守山人**（均衡）/ **符修**（符阵起手，灵力厚但身板脆）/ **剑修**（剑环起手，出手快但走位慢）。
+**四个身份**（主菜单选择，存档记住）：**守山人**（飞剑起手四阶）/ **符修**（地火符阵）/ **剑修**（周天剑环）/ **丹修**（离火法环）。
 
 | 按键 | 操作 |
 |---|---|
@@ -68,7 +68,7 @@
 - 法宝升级与进化：材料（玄铁/雷魄）+ 斩妖数双门槛；满 5 品阶自动进化（刃风暴 / 烈日领域 / 剑光化灵 / 雷神之怒 / 风卷残云 / 天罗地网）
 - **精确斩妖归属**：斩妖经验只记给造成致命一击的那件法宝，不再"人人有份"
 - 乾坤袋（B）：法宝 4 格 / 神通切换（消耗神通残卷）/ 炼材与升级 / 拾取替换面板
-- 开局选法宝：4 张卡 = 本命飞剑固定 + 随机 3 件，选完才开打（暂停中挑选）
+- 身份决定本命飞剑起手品阶和签名法宝，选择身份后直接进入战斗
 - 妖王与藏宝匣（P4）：每 3 分钟妖王来袭（三段 AI：追击/蓄力闪白/直线冲锋，血量随斩妖数递增），头顶血条、击退抗性，斩妖必掉藏宝匣——随机开出法宝直升一级（含触发进化）或灵石
 - 四种敌人变体 + 五档更次难度曲线（`balance.gd` 两张表全管）
 - 分块无限地图：无缝青石板山径 + 9 种 16×16 瓦片模板随机拼接（障碍带碰撞，瓦片可被蛮石傀撞碎），5×5 流式加载，看得见才撞得上
@@ -77,14 +77,12 @@
 - **成就系统（P7）**：13 项成就按**累计统计**解锁（累计斩妖/通关次数/妖王/灵石/身份…），
   结算界面提示新解锁，主菜单「成 就」页看进度
 - 打击感：震屏、受击闪白、hit-stop 定帧、伤害数字、命中击退、死亡碎片（[Saltmire Juice](https://github.com/saltmire/saltmire-juice)）
-- 循环 BGM（菜单/战斗两首，8-bit 风格自制合成）+ 低血量红色脉冲警告
-- 像素风统一视觉：守山人主角（四方向行走动画）+ CC0 怪物/装饰、中文像素字体（Fusion Pixel）、全局主题（`theme.tres`）、暗角后期、场景黑场过渡、环境光尘粒子
-- 8-bit 音效（CC0）、无缝青石板地面、青色环境光尘、斩妖/时间/经验 HUD
+- 国风循环音乐与八种事件音效，高清水墨角色、地景、法宝、界面和受击特效。
 
 ## 本地运行
 
 ```bash
-git clone https://github.com/dkvkvk/my-survivors.git
+git clone https://github.com/dkvkvk/no-retreat.git
 # 用 Godot 4.7+ 打开项目，按 F5
 ```
 
@@ -99,54 +97,16 @@ git clone https://github.com/dkvkvk/my-survivors.git
 
 ## 项目结构
 
-```
-main_menu.gd      # 主菜单（项目启动场景）：开始游戏 / 最高纪录
-game.gd           # 主逻辑：刷怪、更次、HUD、胜负流程
-chunk_map.gd      # ★ 分块无限地图：小地图模板随机拼接 + 瓦片碰撞 + 流式加载
-hero.gd           # 守山人角色：四方向待机/行走动画（素材 Ninja Adventure）
-player.gd         # 玩家：移动、血量、修为、强化与法宝应用
-mob.gd            # 敌人：变体属性、软分离围圈、掉宝石、击退
-enemy_sprite.gd   # 敌人外观适配器：两帧动画 + 受击压扁（AI 生图素材）
-gun.gd / bullet_2d.gd  # 自动发射与旋转本命飞剑（代码绘制）
-touch_controls.gd # 触屏操作：虚拟摇杆 + 神通按钮（P2b，无触摸时自毁）
-orbit_blades.gd   # 法宝：周天剑环被动（纯代码绘制）
-aura.gd           # 法宝：离火法环被动（周期 AoE）
-chain_lightning.gd / boomerang.gd / mine.gd  # 法宝：连环雷符 / 回风梭 / 地火符阵（纯代码绘制）
-weapons.gd / skills.gd  # ★ 法宝表（6 件）/ 神通表（6 个）
-inventory_ui.gd / start_select_ui.gd  # 乾坤袋（B）/ 开局选法宝
-xp_gem.gd         # 灵珠：磁吸 + 缓慢滚动
-level_up_ui.gd    # 升级三选一界面
-pause_ui.gd       # 暂停菜单（Esc）
-game_over.gd      # 结算界面：本局战绩 + 新纪录提示
-coin.gd           # 灵石掉落物：磁吸拾取（P2 局外经济）
-chest.gd          # 藏宝匣：妖王必掉，随机开法宝升级/灵石（P4）
-shop.gd / shop.tscn  # 坊市万宝楼：永久强化购买
-save.gd           # ★ 存档：最高纪录 + 灵石余额 + 强化等级（user://records.json）
-balance.gd        # ★ 全部数值：经验曲线/敌人变体/更次表/法宝
-upgrades.gd       # ★ 强化卡池
-audio.gd          # 音效池 + 循环 BGM
-fader.gd          # 全局过渡：黑场淡入淡出 + 暗角后期（autoload）
-theme.tres        # ★ 全局主题：像素字体 + 按钮/进度条样式
-assets/           # 素材：主角表（Ninja Adventure CC0）/ 妖物与图标（AI 生图）/ 瓦片与地面、特效（脚本自制）
-fonts/            # Fusion Pixel 中文像素字体（SIL OFL 1.1）——已子集化到 420 字 / 46KB（tools/subset_font.py）
-addons/saltmire_juice/
-```
+- \`data/\` 保存 8 张玩法配置表。
+- \`scripts/core/\` 实现独立战斗逻辑，\`scripts/systems/\` 组装玩法。
+- \`scripts/entities/\` 管战场实体与动画，\`scripts/ui/\` 管界面。
+- \`assets/manifest.json\` 登记 75 项水墨素材，\`tests/\` 提供后端、资产和战斗检查。
+
+详见 [项目架构](ARCHITECTURE.md) 与 [素材规格](ASSETS.md)。
 
 ## 致谢与许可
 
-| 内容 | 来源 | 许可 |
-|---|---|---|
-| 代码基础 | GDQuest getting-started-with-godot-4 | MIT |
-| 守山人角色 | [Ninja Adventure（pixel-boy）](https://pixel-boy.itch.io/ninja-adventure) | **CC0** |
-| 怪物素材 | [Kenney Pixel Platformer](https://kenney.nl/assets/pixel-platformer) | **CC0** |
-| 瓦片集（墙/货箱/服务器/水晶等） | 本项目脚本生成 | **CC0（自制）** |
-| 青石板地面/装饰 | 本项目脚本生成（无缝平铺） | **CC0（自制）** |
-| 打击感插件 | Saltmire Juice | MIT |
-| 音效 | Juhani Junkala 8-bit 音效包 | CC0 |
-| 背景音乐 | 脚本合成的 8-bit 循环曲（本项目自制） | CC0 |
-| 中文字体 | [Fusion Pixel](https://github.com/TakWolf/fusion-pixel-font)（缝合像素） | SIL OFL 1.1 |
-
-完整说明见 [NOTICE.md](NOTICE.md)。**全部美术素材已替换为 CC0/OFL 可商用来源**（原 GDQuest 非商用素材已移除），免费或付费发布均无许可障碍。
+代码来源、字体许可与素材包交付说明见 [NOTICE.md](NOTICE.md)。
 
 ## 路线图
 

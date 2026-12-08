@@ -82,15 +82,20 @@ config/name="不退"
 run/main_scene="res://main_menu.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="my-survivors"
-config/features=PackedStringArray("4.7", "Forward Plus")
-config/icon="res://icon.png"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://assets/ui/app/icon.png"
 
 [autoload]
 
-Audio="*res://audio.gd"
+EventBus="*res://scripts/autoload/EventBus.gd"
+AssetRegistry="*res://scripts/autoload/AssetRegistry.gd"
+ConfigDB="*res://scripts/autoload/ConfigDB.gd"
+SaveService="*res://scripts/autoload/SaveService.gd"
+
+Audio="*res://scripts/autoload/AudioService.gd"
 Juice="*res://addons/saltmire_juice/juice.gd"
-Fader="*res://fader.gd"
-VFX="*res://vfx.gd"
+Fader="*res://scripts/autoload/FaderService.gd"
+VFX="*res://scripts/autoload/VfxService.gd"
 
 [display]
 
@@ -175,5 +180,5 @@ pickup={
 
 [rendering]
 
-textures/canvas_textures/default_texture_filter=0
+textures/canvas_textures/default_texture_filter=1
 renderer/rendering_method="gl_compatibility"

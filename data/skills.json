@@ -1,0 +1,182 @@
+{
+  "LIST": [
+    {
+      "id": "shuriken_burst",
+      "name": "万剑归宗",
+      "icon": "skill.shuriken_burst",
+      "mana": 20.0,
+      "cd": 6.0,
+      "desc": "剑分化影，向周身激射一圈剑气（伤害吃本命剑品阶）",
+      "from": "gun"
+    },
+    {
+      "id": "blade_storm",
+      "name": "剑气纵横",
+      "icon": "skill.blade_storm",
+      "mana": 25.0,
+      "cd": 8.0,
+      "desc": "剑环暴涨，横扫四野",
+      "from": "orbit_blade"
+    },
+    {
+      "id": "sunburst",
+      "name": "大日焚天",
+      "icon": "skill.sunburst",
+      "mana": 30.0,
+      "cd": 10.0,
+      "desc": "真火骤涨，如小日炸开",
+      "from": "aura"
+    },
+    {
+      "id": "whirlwind_volley",
+      "name": "风卷残云",
+      "icon": "skill.whirlwind_volley",
+      "mana": 25.0,
+      "cd": 8.0,
+      "desc": "万梭齐出，向四方激射（伤害吃回风梭品阶）",
+      "from": "boomerang"
+    },
+    {
+      "id": "thunder_net",
+      "name": "十方雷网",
+      "icon": "skill.thunder_net",
+      "mana": 30.0,
+      "cd": 10.0,
+      "desc": "周身布下一圈符雷，齐爆成网",
+      "from": "mine"
+    },
+    {
+      "id": "thunder",
+      "name": "九天神雷",
+      "icon": "skill.thunder",
+      "mana": 35.0,
+      "cd": 12.0,
+      "desc": "举手画符，九天之雷当空劈落",
+      "from": "chain_lightning"
+    },
+    {
+      "id": "dash_blade",
+      "name": "御剑疾影",
+      "icon": "skill.dash_blade",
+      "mana": 18.0,
+      "cd": 5.0,
+      "desc": "化身剑光疾奔，途中撞伤贴身的妖",
+      "from": "shuriken"
+    },
+    {
+      "id": "ring_release",
+      "name": "剑环外放",
+      "icon": "skill.ring_release",
+      "mana": 24.0,
+      "cd": 7.0,
+      "desc": "护身剑环一次性向外飞出，扫平近身",
+      "from": "orbit_blade"
+    },
+    {
+      "id": "fire_field",
+      "name": "焚地火域",
+      "icon": "skill.fire_field",
+      "mana": 28.0,
+      "cd": 9.0,
+      "desc": "脚下留一片三昧火海，持续灼烧踏入的妖",
+      "from": "aura"
+    },
+    {
+      "id": "charge_storm",
+      "name": "蓄雷引弧",
+      "icon": "skill.charge_storm",
+      "mana": 26.0,
+      "cd": 14.0,
+      "desc": "蓄雷数秒：电弧跳得更多、触发更密",
+      "from": "chain_lightning"
+    },
+    {
+      "id": "pierce_shuttle",
+      "name": "穿云巨梭",
+      "icon": "skill.pierce_shuttle",
+      "mana": 22.0,
+      "cd": 6.0,
+      "desc": "掷出巨型飞梭，直线穿透一切敌人",
+      "from": "boomerang"
+    },
+    {
+      "id": "detonate_all",
+      "name": "符阵合围",
+      "icon": "skill.detonate_all",
+      "mana": 26.0,
+      "cd": 9.0,
+      "desc": "立刻引爆场上所有符雷，连锁成一片雷火",
+      "from": "mine"
+    },
+    {
+      "id": "inferno_ring",
+      "name": "焚天剑轮",
+      "icon": "skill.inferno_ring",
+      "mana": 40.0,
+      "cd": 14.0,
+      "desc": "融合：带火的剑环外放，扫过之处留下火域",
+      "from": "fusion"
+    },
+    {
+      "id": "storm_volley",
+      "name": "惊雷剑引",
+      "icon": "skill.storm_volley",
+      "mana": 45.0,
+      "cd": 16.0,
+      "desc": "融合：放射剑雨，每一把剑落下都带一道天雷",
+      "from": "fusion"
+    }
+  ],
+  "FUSIONS": [
+    {
+      "requires": [
+        "blade_storm",
+        "sunburst"
+      ],
+      "result": "inferno_ring",
+      "name": "焚天剑轮"
+    },
+    {
+      "requires": [
+        "shuriken_burst",
+        "thunder"
+      ],
+      "result": "storm_volley",
+      "name": "惊雷剑引"
+    }
+  ],
+  "SKILL_SHURIKEN_COUNT": 10,
+  "SKILL_SHURIKEN_DAMAGE_BONUS": 1,
+  "SKILL_BLADE_RADIUS": 260.0,
+  "SKILL_BLADE_DAMAGE": 8,
+  "SKILL_AURA_RADIUS": 420.0,
+  "SKILL_AURA_DAMAGE": 12,
+  "SKILL_DASH_TIME": 0.38,
+  "SKILL_DASH_SPEED_MULT": 4.0,
+  "SKILL_DASH_DAMAGE": 4,
+  "SKILL_DASH_HIT_RADIUS": 54.0,
+  "SKILL_RING_DAMAGE": 6,
+  "SKILL_RING_SPEED": 720.0,
+  "SKILL_RING_RANGE": 470.0,
+  "SKILL_FIRE_RADIUS": 150.0,
+  "SKILL_FIRE_TIME": 5.0,
+  "SKILL_FIRE_TICK": 0.5,
+  "SKILL_FIRE_DAMAGE": 3,
+  "SKILL_CHARGE_TIME": 6.0,
+  "SKILL_CHARGE_EXTRA_JUMPS": 2,
+  "SKILL_CHARGE_CD_MULT": 0.4,
+  "SKILL_PIERCE_DAMAGE": 8,
+  "SKILL_PIERCE_SPEED": 900.0,
+  "SKILL_PIERCE_RANGE": 950.0,
+  "SKILL_PIERCE_RADIUS": 34.0,
+  "SKILL_DETONATE_STAGGER": 0.08,
+  "SKILL_FUSION_INFERNO_DAMAGE": 9,
+  "SKILL_FUSION_STORM_BOLTS": 6,
+  "SKILL_WHIRLWIND_COUNT": 10,
+  "SKILL_THUNDERNET_COUNT": 8,
+  "SKILL_THUNDERNET_RADIUS": 130.0,
+  "SKILL_THUNDERNET_FUSE": 0.7,
+  "SKILL_THUNDER_ORIGINS": 4,
+  "SKILL_THUNDER_EXTRA_JUMPS": 3,
+  "SKILL_THUNDER_DAMAGE_BONUS": 2
+}

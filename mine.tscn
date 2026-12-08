@@ -1,6 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://mine.gd" id="1_mine"]
+[ext_resource type="Script" path="res://scripts/systems/weapons/MinePassive.gd" id="1_mine"]
 
-[node name="Mine" type="Node2D"]
+[node name="Mine" type="Area2D"]
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
 script = ExtResource("1_mine")

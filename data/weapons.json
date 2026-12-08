@@ -1,0 +1,169 @@
+{
+  "MAX_SLOTS": 4,
+  "LIST": [
+    {
+      "id": "shuriken",
+      "name": "本命飞剑",
+      "icon": "weapon.shuriken",
+      "max_level": 5,
+      "passive": "gun",
+      "skills": [
+        "shuriken_burst",
+        "dash_blade"
+      ],
+      "upgrade_material": "scrap",
+      "base_cost": 5,
+      "kills_per_level": 35,
+      "desc": "被动：御剑杀敌，阶高分化多剑"
+    },
+    {
+      "id": "orbit_blade",
+      "name": "周天剑环",
+      "icon": "weapon.orbit_blade",
+      "max_level": 5,
+      "passive": "orbit_blade",
+      "skills": [
+        "blade_storm",
+        "ring_release"
+      ],
+      "upgrade_material": "scrap",
+      "base_cost": 6,
+      "kills_per_level": 40,
+      "desc": "被动：数剑绕体护身，剑数 = 品阶"
+    },
+    {
+      "id": "aura",
+      "name": "离火法环",
+      "icon": "weapon.aura",
+      "max_level": 5,
+      "passive": "aura",
+      "skills": [
+        "sunburst",
+        "fire_field"
+      ],
+      "upgrade_material": "crystal",
+      "base_cost": 4,
+      "kills_per_level": 40,
+      "desc": "被动：周身三昧真火，灼烧近敌"
+    },
+    {
+      "id": "boomerang",
+      "name": "回风梭",
+      "icon": "weapon.boomerang",
+      "max_level": 5,
+      "passive": "boomerang",
+      "skills": [
+        "whirlwind_volley",
+        "pierce_shuttle"
+      ],
+      "upgrade_material": "scrap",
+      "base_cost": 6,
+      "kills_per_level": 40,
+      "desc": "被动：掷梭回旋，去而复返\n去程返程各伤一次"
+    },
+    {
+      "id": "mine",
+      "name": "地火符阵",
+      "icon": "weapon.mine",
+      "max_level": 5,
+      "passive": "mine",
+      "skills": [
+        "thunder_net",
+        "detonate_all"
+      ],
+      "upgrade_material": "crystal",
+      "base_cost": 5,
+      "kills_per_level": 40,
+      "desc": "被动：布符于地，妖至即爆\n范围杀伤，可囤积"
+    },
+    {
+      "id": "chain_lightning",
+      "name": "连环雷符",
+      "icon": "weapon.chain_lightning",
+      "max_level": 5,
+      "passive": "chain_lightning",
+      "skills": [
+        "thunder",
+        "charge_storm"
+      ],
+      "upgrade_material": "crystal",
+      "base_cost": 4,
+      "kills_per_level": 50,
+      "desc": "被动：杀敌引雷，雷窜敌群"
+    }
+  ],
+  "MATERIALS": {
+    "scrap": {
+      "name": "玄铁",
+      "icon": "drop.scrap"
+    },
+    "crystal": {
+      "name": "雷魄",
+      "icon": "drop.crystal"
+    }
+  },
+  "BULLET_SPEED": 1000.0,
+  "BULLET_RANGE": 1200.0,
+  "GUN_FIRE_INTERVAL": 0.32,
+  "ORBIT_BLADE_DAMAGE": 2,
+  "ORBIT_BLADE_RADIUS": 150.0,
+  "ORBIT_BLADE_ROT_SPEED": 3.0,
+  "ORBIT_BLADE_HIT_CD": 0.5,
+  "AURA_BASE_RADIUS": 130.0,
+  "AURA_RADIUS_STEP": 35.0,
+  "AURA_BASE_DAMAGE": 1,
+  "AURA_DAMAGE_STEP": 1,
+  "AURA_INTERVAL": 1.0,
+  "BULLET_SPREAD_DEG": 12.0,
+  "CHAIN_TRIGGER_CD": 0.25,
+  "CHAIN_RANGE": 220.0,
+  "CHAIN_BASE_JUMPS": 2,
+  "CHAIN_JUMP_STEP": 1,
+  "CHAIN_BASE_DAMAGE": 1,
+  "CHAIN_DAMAGE_STEP": 1,
+  "CHAIN_FALLOFF": 0.5,
+  "CHAIN_LINE_LIFE": 0.18,
+  "CHAIN_LINE_JITTER": 9.0,
+  "BOOMERANG_INTERVAL": 1.5,
+  "BOOMERANG_INTERVAL_STEP": 0.15,
+  "BOOMERANG_INTERVAL_MIN": 0.6,
+  "BOOMERANG_COUNT_STEP": 2,
+  "BOOMERANG_SPREAD": 0.3,
+  "BOOMERANG_SPEED": 620.0,
+  "BOOMERANG_RETURN_SPEED": 780.0,
+  "BOOMERANG_RANGE": 330.0,
+  "BOOMERANG_RETURN_CATCH": 26.0,
+  "BOOMERANG_HIT_RADIUS": 20.0,
+  "BOOMERANG_DAMAGE": 2,
+  "BOOMERANG_DAMAGE_STEP": 1,
+  "BOOMERANG_KNOCKBACK": 200.0,
+  "MINE_INTERVAL": 2.2,
+  "MINE_INTERVAL_STEP": 0.22,
+  "MINE_INTERVAL_MIN": 0.9,
+  "MINE_MAX": 3,
+  "MINE_ARM_TIME": 0.35,
+  "MINE_LIFE": 14.0,
+  "MINE_MAX_DISTANCE": 620.0,
+  "MINE_TRIGGER_RADIUS": 44.0,
+  "MINE_BLAST_RADIUS": 112.0,
+  "MINE_DAMAGE": 3,
+  "MINE_DAMAGE_STEP": 2,
+  "MINE_KNOCKBACK": 260.0,
+  "MINE_SPAWN_OFFSET": 92.0,
+  "BLADE_EVOLVE_ROT_MULT": 2.2,
+  "BLADE_EVOLVE_RADIUS_BONUS": 60.0,
+  "BLADE_EVOLVE_DAMAGE_BONUS": 3,
+  "AURA_EVOLVE_INTERVAL": 0.5,
+  "AURA_EVOLVE_DAMAGE_BONUS": 2,
+  "GUN_EVOLVE_EXTRA_BULLETS": 2,
+  "GUN_EVOLVE_FIRE_RATE_MULT": 1.2,
+  "CHAIN_EVOLVE_EXTRA_JUMPS": 2,
+  "CHAIN_EVOLVE_FALLOFF": 0.3,
+  "BOOMERANG_EVOLVE_SPEED_MULT": 1.3,
+  "BOOMERANG_EVOLVE_RANGE_BONUS": 90.0,
+  "BOOMERANG_EVOLVE_DAMAGE": 3,
+  "MINE_EVOLVE_RADIUS_BONUS": 40.0,
+  "MINE_EVOLVE_DAMAGE": 4,
+  "WEAPON_SHURIKEN_LEVEL_STEP": 2,
+  "WEAPON_SHURIKEN_RATE_PER_LEVEL": 0.1
+}

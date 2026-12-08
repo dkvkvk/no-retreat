@@ -1,0 +1,901 @@
+{
+  "schema_version": 1,
+  "pack_name": "no-retreat-ink-wash-v1",
+  "style": "xianxia_ink_wash_hd",
+  "texture_filter": "linear",
+  "assets": {
+    "hero.shou_shan": {
+      "category": "hero",
+      "path": "sprites/heroes/shou_shan_sheet.png",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "grid": {
+        "cols": 4,
+        "rows": 4,
+        "cell": [
+          128,
+          128
+        ],
+        "dir_cols": {
+          "down": 0,
+          "up": 1,
+          "left": 2,
+          "right": 3
+        }
+      },
+      "anchor": "bottom",
+      "foot_y": 118,
+      "world_height": 104
+    },
+    "portrait.shou_shan": {
+      "category": "portrait",
+      "path": "ui/portraits/portrait_shou_shan.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    "hero.fu_xiu": {
+      "category": "hero",
+      "path": "sprites/heroes/fu_xiu_sheet.png",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "grid": {
+        "cols": 4,
+        "rows": 4,
+        "cell": [
+          128,
+          128
+        ],
+        "dir_cols": {
+          "down": 0,
+          "up": 1,
+          "left": 2,
+          "right": 3
+        }
+      },
+      "anchor": "bottom",
+      "foot_y": 118,
+      "world_height": 104
+    },
+    "portrait.fu_xiu": {
+      "category": "portrait",
+      "path": "ui/portraits/portrait_fu_xiu.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    "hero.jian_xiu": {
+      "category": "hero",
+      "path": "sprites/heroes/jian_xiu_sheet.png",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "grid": {
+        "cols": 4,
+        "rows": 4,
+        "cell": [
+          128,
+          128
+        ],
+        "dir_cols": {
+          "down": 0,
+          "up": 1,
+          "left": 2,
+          "right": 3
+        }
+      },
+      "anchor": "bottom",
+      "foot_y": 118,
+      "world_height": 104
+    },
+    "portrait.jian_xiu": {
+      "category": "portrait",
+      "path": "ui/portraits/portrait_jian_xiu.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    "hero.dan_xiu": {
+      "category": "hero",
+      "path": "sprites/heroes/dan_xiu_sheet.png",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "grid": {
+        "cols": 4,
+        "rows": 4,
+        "cell": [
+          128,
+          128
+        ],
+        "dir_cols": {
+          "down": 0,
+          "up": 1,
+          "left": 2,
+          "right": 3
+        }
+      },
+      "anchor": "bottom",
+      "foot_y": 118,
+      "world_height": 104
+    },
+    "portrait.dan_xiu": {
+      "category": "portrait",
+      "path": "ui/portraits/portrait_dan_xiu.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    "hero.shadow": {
+      "category": "hero",
+      "path": "sprites/heroes/shadow.png",
+      "size": [
+        96,
+        48
+      ],
+      "mode": "RGBA"
+    },
+    "mob.slime": {
+      "category": "mob",
+      "path": "sprites/mobs/slime_sheet.png",
+      "size": [
+        512,
+        96
+      ],
+      "mode": "RGBA",
+      "grid": {
+        "cols": 4,
+        "rows": 1,
+        "cell": [
+          128,
+          96
+        ]
+      },
+      "facing": "left",
+      "anchor": "bottom",
+      "world_size": [
+        120,
+        90
+      ],
+      "foot_y": 88
+    },
+    "mob.runner": {
+      "category": "mob",
+      "path": "sprites/mobs/runner_sheet.png",
+      "size": [
+        512,
+        128
+      ],
+      "mode": "RGBA",
+      "grid": {
+        "cols": 4,
+        "rows": 1,
+        "cell": [
+          128,
+          128
+        ]
+      },
+      "facing": "left",
+      "anchor": "center",
+      "world_size": [
+        112,
+        112
+      ]
+    },
+    "mob.tank": {
+      "category": "mob",
+      "path": "sprites/mobs/tank_sheet.png",
+      "size": [
+        512,
+        128
+      ],
+      "mode": "RGBA",
+      "grid": {
+        "cols": 4,
+        "rows": 1,
+        "cell": [
+          128,
+          128
+        ]
+      },
+      "facing": "left",
+      "anchor": "bottom",
+      "world_size": [
+        124,
+        124
+      ],
+      "foot_y": 118
+    },
+    "mob.elite": {
+      "category": "mob",
+      "path": "sprites/mobs/elite_sheet.png",
+      "size": [
+        640,
+        128
+      ],
+      "mode": "RGBA",
+      "grid": {
+        "cols": 4,
+        "rows": 1,
+        "cell": [
+          160,
+          128
+        ]
+      },
+      "facing": "left",
+      "anchor": "bottom",
+      "world_size": [
+        148,
+        118
+      ],
+      "foot_y": 118
+    },
+    "mob.boss": {
+      "category": "mob",
+      "path": "sprites/mobs/boss_sheet.png",
+      "size": [
+        1024,
+        256
+      ],
+      "mode": "RGBA",
+      "grid": {
+        "cols": 4,
+        "rows": 1,
+        "cell": [
+          256,
+          256
+        ]
+      },
+      "facing": "left",
+      "anchor": "bottom",
+      "world_size": [
+        230,
+        230
+      ],
+      "foot_y": 238
+    },
+    "ground.mountain_stone": {
+      "category": "ground",
+      "path": "sprites/ground/mountain_stone.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "tileable": true,
+      "world_size": [
+        1024,
+        1024
+      ]
+    },
+    "tile.tileset": {
+      "category": "tile",
+      "path": "sprites/tiles/tileset.png",
+      "size": [
+        768,
+        128
+      ],
+      "mode": "RGBA",
+      "grid": {
+        "cols": 6,
+        "rows": 1,
+        "cell": [
+          128,
+          128
+        ]
+      },
+      "world_tile_size": 64,
+      "tiles": [
+        "wall",
+        "crate",
+        "furnace",
+        "banner",
+        "crystal",
+        "bamboo"
+      ]
+    },
+    "proj.flying_sword": {
+      "category": "proj",
+      "path": "sprites/projectiles/flying_sword.png",
+      "size": [
+        96,
+        48
+      ],
+      "mode": "RGBA",
+      "world_size": [
+        56,
+        28
+      ],
+      "facing": "right"
+    },
+    "proj.orbit_blade": {
+      "category": "proj",
+      "path": "sprites/projectiles/orbit_blade.png",
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGBA",
+      "world_size": [
+        48,
+        48
+      ],
+      "facing": "right"
+    },
+    "proj.boomerang": {
+      "category": "proj",
+      "path": "sprites/projectiles/boomerang_shuttle.png",
+      "size": [
+        80,
+        80
+      ],
+      "mode": "RGBA",
+      "world_size": [
+        56,
+        56
+      ]
+    },
+    "proj.mine": {
+      "category": "proj",
+      "path": "sprites/projectiles/ground_mine.png",
+      "size": [
+        80,
+        80
+      ],
+      "mode": "RGBA",
+      "world_size": [
+        56,
+        56
+      ]
+    },
+    "proj.aura_ring": {
+      "category": "proj",
+      "path": "sprites/projectiles/aura_ring.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "world_size": [
+        260,
+        260
+      ]
+    },
+    "proj.talisman_particle": {
+      "category": "proj",
+      "path": "sprites/projectiles/talisman_particle.png",
+      "size": [
+        32,
+        48
+      ],
+      "mode": "RGBA",
+      "world_size": [
+        18,
+        27
+      ]
+    },
+    "drop.xp_gem": {
+      "category": "drop",
+      "path": "sprites/drops/xp_gem.png",
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGBA",
+      "world_size": [
+        34,
+        34
+      ]
+    },
+    "drop.coin": {
+      "category": "drop",
+      "path": "sprites/drops/spirit_coin.png",
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGBA",
+      "world_size": [
+        32,
+        32
+      ]
+    },
+    "drop.chest": {
+      "category": "drop",
+      "path": "sprites/drops/treasure_chest.png",
+      "size": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "world_size": [
+        64,
+        64
+      ]
+    },
+    "drop.weapon": {
+      "category": "drop",
+      "path": "sprites/drops/weapon_drop.png",
+      "size": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "world_size": [
+        58,
+        58
+      ]
+    },
+    "drop.scrap": {
+      "category": "drop",
+      "path": "sprites/drops/mat_scrap.png",
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGBA",
+      "world_size": [
+        36,
+        36
+      ]
+    },
+    "drop.crystal": {
+      "category": "drop",
+      "path": "sprites/drops/mat_crystal.png",
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGBA",
+      "world_size": [
+        36,
+        36
+      ]
+    },
+    "drop.skill_book": {
+      "category": "drop",
+      "path": "sprites/drops/skill_book.png",
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGBA",
+      "world_size": [
+        40,
+        40
+      ]
+    },
+    "weapon.shuriken": {
+      "category": "weapon",
+      "path": "ui/weapons/weapon_shuriken.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "weapon.orbit_blade": {
+      "category": "weapon",
+      "path": "ui/weapons/weapon_orbit_blade.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "weapon.aura": {
+      "category": "weapon",
+      "path": "ui/weapons/weapon_aura.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "weapon.boomerang": {
+      "category": "weapon",
+      "path": "ui/weapons/weapon_boomerang.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "weapon.mine": {
+      "category": "weapon",
+      "path": "ui/weapons/weapon_mine.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "weapon.chain_lightning": {
+      "category": "weapon",
+      "path": "ui/weapons/weapon_chain_lightning.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "skill.shuriken_burst": {
+      "category": "skill",
+      "path": "ui/skills/skill_shuriken_burst.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "skill.dash_blade": {
+      "category": "skill",
+      "path": "ui/skills/skill_dash_blade.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "skill.blade_storm": {
+      "category": "skill",
+      "path": "ui/skills/skill_blade_storm.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "skill.ring_release": {
+      "category": "skill",
+      "path": "ui/skills/skill_ring_release.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "skill.sunburst": {
+      "category": "skill",
+      "path": "ui/skills/skill_sunburst.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "skill.fire_field": {
+      "category": "skill",
+      "path": "ui/skills/skill_fire_field.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "skill.thunder": {
+      "category": "skill",
+      "path": "ui/skills/skill_thunder.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "skill.charge_storm": {
+      "category": "skill",
+      "path": "ui/skills/skill_charge_storm.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "skill.whirlwind_volley": {
+      "category": "skill",
+      "path": "ui/skills/skill_whirlwind_volley.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "skill.pierce_shuttle": {
+      "category": "skill",
+      "path": "ui/skills/skill_pierce_shuttle.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "skill.thunder_net": {
+      "category": "skill",
+      "path": "ui/skills/skill_thunder_net.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "skill.detonate_all": {
+      "category": "skill",
+      "path": "ui/skills/skill_detonate_all.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "skill.inferno_ring": {
+      "category": "skill",
+      "path": "ui/skills/skill_inferno_ring.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "skill.storm_volley": {
+      "category": "skill",
+      "path": "ui/skills/skill_storm_volley.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "card.speed": {
+      "category": "card",
+      "path": "ui/cards/card_speed.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "card.fire_rate": {
+      "category": "card",
+      "path": "ui/cards/card_fire_rate.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "card.damage": {
+      "category": "card",
+      "path": "ui/cards/card_damage.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "card.max_health": {
+      "category": "card",
+      "path": "ui/cards/card_max_health.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "card.magnet": {
+      "category": "card",
+      "path": "ui/cards/card_magnet.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "fx.glow": {
+      "category": "fx",
+      "path": "sprites/fx/glow_128.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "fx.star": {
+      "category": "fx",
+      "path": "sprites/fx/star_128.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "fx.spark": {
+      "category": "fx",
+      "path": "sprites/fx/spark_64.png",
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGBA"
+    },
+    "fx.smoke": {
+      "category": "fx",
+      "path": "sprites/fx/smoke_128.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "fx.ink_splash": {
+      "category": "fx",
+      "path": "sprites/fx/ink_splash_128.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "fx.slash_arc": {
+      "category": "fx",
+      "path": "sprites/fx/slash_arc_256.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    "app.icon": {
+      "category": "app",
+      "path": "ui/app/icon.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    "bg.menu": {
+      "category": "bg",
+      "path": "ui/backgrounds/menu_bg.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "mode": "RGB"
+    },
+    "bg.gameover": {
+      "category": "bg",
+      "path": "ui/backgrounds/gameover_bg.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "mode": "RGB"
+    },
+    "bg.victory": {
+      "category": "bg",
+      "path": "ui/backgrounds/victory_bg.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "mode": "RGB"
+    },
+    "bg.cover": {
+      "category": "bg",
+      "path": "ui/backgrounds/cover.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "mode": "RGB"
+    },
+    "bgm.menu": {
+      "category": "bgm",
+      "path": "audio/bgm/bgm_menu.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "bit_depth": 16,
+      "loop": true,
+      "duration_seconds": 24.0
+    },
+    "bgm.battle": {
+      "category": "bgm",
+      "path": "audio/bgm/bgm_battle.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "bit_depth": 16,
+      "loop": true,
+      "duration_seconds": 24.0
+    },
+    "sfx.shoot": {
+      "category": "sfx",
+      "path": "audio/sfx/shoot.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "bit_depth": 16,
+      "loop": false,
+      "duration_seconds": 0.2
+    },
+    "sfx.hit": {
+      "category": "sfx",
+      "path": "audio/sfx/hit.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "bit_depth": 16,
+      "loop": false,
+      "duration_seconds": 0.1
+    },
+    "sfx.enemy_die": {
+      "category": "sfx",
+      "path": "audio/sfx/enemy_die.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "bit_depth": 16,
+      "loop": false,
+      "duration_seconds": 0.35
+    },
+    "sfx.hurt": {
+      "category": "sfx",
+      "path": "audio/sfx/hurt.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "bit_depth": 16,
+      "loop": false,
+      "duration_seconds": 0.18
+    },
+    "sfx.pickup": {
+      "category": "sfx",
+      "path": "audio/sfx/pickup.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "bit_depth": 16,
+      "loop": false,
+      "duration_seconds": 0.26
+    },
+    "sfx.level_up": {
+      "category": "sfx",
+      "path": "audio/sfx/level_up.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "bit_depth": 16,
+      "loop": false,
+      "duration_seconds": 0.65
+    },
+    "sfx.skill_cast": {
+      "category": "sfx",
+      "path": "audio/sfx/skill_cast.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "bit_depth": 16,
+      "loop": false,
+      "duration_seconds": 0.4
+    },
+    "sfx.game_over": {
+      "category": "sfx",
+      "path": "audio/sfx/game_over.wav",
+      "sample_rate": 44100,
+      "channels": 1,
+      "bit_depth": 16,
+      "loop": false,
+      "duration_seconds": 0.9
+    }
+  }
+}

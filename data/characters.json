@@ -1,0 +1,70 @@
+{
+  "LIST": [
+    {
+      "id": "shou_shan",
+      "name": "守山人",
+      "desc": "三代守夜，剑案传家。本命飞剑起手四阶。",
+      "accent": [
+        0.33,
+        0.88,
+        0.78
+      ],
+      "signature_weapon": "",
+      "base_weapon_level": 4,
+      "signature_level": 0,
+      "health_mult": 1.0,
+      "speed_mult": 1.0,
+      "fire_rate_mult": 1.0,
+      "mana_max_mult": 1.0,
+      "visual": "hero.shou_shan"
+    },
+    {
+      "id": "fu_xiu",
+      "name": "符修",
+      "desc": "符阵起手，灵力深厚，身板偏脆。",
+      "accent": [
+        0.91,
+        0.72,
+        0.29
+      ],
+      "signature_weapon": "mine",
+      "health_mult": 0.75,
+      "speed_mult": 1.0,
+      "fire_rate_mult": 1.0,
+      "mana_max_mult": 1.4,
+      "visual": "hero.fu_xiu"
+    },
+    {
+      "id": "jian_xiu",
+      "name": "剑修",
+      "desc": "剑环护身，出手快，脚下慢半拍。",
+      "accent": [
+        0.81,
+        0.91,
+        0.88
+      ],
+      "signature_weapon": "orbit_blade",
+      "health_mult": 1.0,
+      "speed_mult": 0.9,
+      "fire_rate_mult": 1.25,
+      "mana_max_mult": 1.0,
+      "visual": "hero.jian_xiu"
+    },
+    {
+      "id": "dan_xiu",
+      "name": "丹修",
+      "desc": "真火缠身，最耐打，出手偏慢。",
+      "accent": [
+        0.45,
+        0.78,
+        0.55
+      ],
+      "signature_weapon": "aura",
+      "health_mult": 1.3,
+      "speed_mult": 0.95,
+      "fire_rate_mult": 0.9,
+      "mana_max_mult": 1.0,
+      "visual": "hero.dan_xiu"
+    }
+  ]
+}

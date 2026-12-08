@@ -1,17 +1,15 @@
 [gd_scene format=3 uid="uid://dun1cpardk2xw"]
 
-[ext_resource type="Script" uid="uid://dsgxioo8wstff" path="res://game.gd" id="1_qclsr"]
+[ext_resource type="Script" uid="uid://dsgxioo8wstff" path="res://scripts/systems/GameSession.gd" id="1_qclsr"]
 [ext_resource type="PackedScene" uid="uid://dsw8raqgacxsc" path="res://player.tscn" id="2_a7q7f"]
-[ext_resource type="Script" uid="uid://dfb5fnrynmk8y" path="res://game_over.gd" id="4_gameover"]
-[ext_resource type="Script" uid="uid://chvmhsdaox08k" path="res://level_up_ui.gd" id="5_levelup"]
-[ext_resource type="Texture2D" uid="uid://dlqas1jal36sy" path="res://assets/ground/tech_floor.png" id="6_ground"]
-[ext_resource type="Script" uid="uid://ddvickkrmyjq0" path="res://pause_ui.gd" id="7_pause"]
-[ext_resource type="Texture2D" path="res://assets/ui/gameover_bg.png" id="8_gobg"]
-[ext_resource type="Script" path="res://inventory_ui.gd" id="12_inv"]
-[ext_resource type="Script" path="res://skill_bar.gd" id="11_skillbar"]
-[ext_resource type="Texture2D" path="res://assets/ui/victory_bg.png" id="10_vbg"]
-[ext_resource type="Script" path="res://victory_ui.gd" id="9_victory"]
-[ext_resource type="Script" path="res://start_select_ui.gd" id="13_startsel"]
+[ext_resource type="Script" uid="uid://dfb5fnrynmk8y" path="res://scripts/ui/GameOverUI.gd" id="4_gameover"]
+[ext_resource type="Script" uid="uid://chvmhsdaox08k" path="res://scripts/ui/LevelUpUI.gd" id="5_levelup"]
+[ext_resource type="Script" uid="uid://ddvickkrmyjq0" path="res://scripts/ui/PauseUI.gd" id="7_pause"]
+[ext_resource type="Script" path="res://scripts/ui/InventoryUI.gd" id="12_inv"]
+[ext_resource type="Script" path="res://scripts/ui/SkillBarUI.gd" id="11_skillbar"]
+[ext_resource type="Script" path="res://scripts/ui/VictoryUI.gd" id="9_victory"]
+
+[ext_resource type="Script" path="res://scripts/ui/HudUI.gd" id="14_hud"]
 
 [sub_resource type="Curve2D" id="Curve2D_cp6e5"]
 _data = {
@@ -20,13 +18,13 @@ _data = {
 point_count = 5
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mana"]
-bg_color = Color(0.25, 0.55, 0.95, 1)
+bg_color = Color(0.26, 0.57, 0.65, 1)
 corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
-[node name="Game" type="Node2D" unique_id=327747119]
+[node name="Game" type="Node2D" unique_id=327747119 groups=["run_session"]]
 y_sort_enabled = true
 script = ExtResource("1_qclsr")
 
@@ -34,8 +32,6 @@ script = ExtResource("1_qclsr")
 modulate = Color(0.84, 0.87, 0.95, 1)
 z_index = -100
 texture_repeat = 2
-scale = Vector2(4, 4)
-texture = ExtResource("6_ground")
 region_enabled = true
 region_rect = Rect2(0, 0, 16384, 16384)
 
@@ -46,6 +42,7 @@ autostart = true
 [node name="Player" parent="." unique_id=1174028023 instance=ExtResource("2_a7q7f")]
 
 [node name="GameOver" type="CanvasLayer" parent="." unique_id=880031702]
+layer = 30
 unique_name_in_owner = true
 process_mode = 3
 visible = false
@@ -57,12 +54,11 @@ layer = -32
 [node name="Ambient" type="CPUParticles2D" parent="." unique_id=971100009]
 unique_name_in_owner = true
 z_index = -50
-texture_filter = 1
 amount = 48
 lifetime = 7.0
 preprocess = 7.0
 emission_shape = 3
-emission_rect_extents = Vector2(1, 1)
+emission_rect_extents = Vector2(1080, 620)
 direction = Vector2(0, -1)
 spread = 180.0
 gravity = Vector2(0, -8)
@@ -74,14 +70,17 @@ color = Color(0.45, 0.95, 1, 0.3)
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=880031704]
 layer = 10
+script = ExtResource("14_hud")
 
 [node name="LevelUpUI" type="CanvasLayer" parent="." unique_id=880031709]
+layer = 30
 unique_name_in_owner = true
 process_mode = 3
 visible = false
 script = ExtResource("5_levelup")
 
 [node name="PauseUI" type="CanvasLayer" parent="." unique_id=971100003]
+layer = 30
 unique_name_in_owner = true
 process_mode = 3
 visible = false
@@ -103,7 +102,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("8_gobg")
 
 [node name="ColorRect" type="ColorRect" parent="GameOver" unique_id=1711581986]
 anchors_preset = 15
@@ -114,24 +112,50 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 0.439216)
 
-[node name="StatsLabel" type="Label" parent="GameOver" unique_id=971100001]
-unique_name_in_owner = true
+[node name="ResultLabel" type="Label" parent="GameOver"]
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -450.0
-offset_top = 130.0
-offset_right = 450.0
-offset_bottom = 310.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 36
+offset_left = -560.0
+offset_top = -350.0
+offset_right = 560.0
+offset_bottom = -174.0
+theme_override_colors/font_color = Color(0.94, 0.72, 0.61, 1)
+theme_override_font_sizes/font_size = 104
+text = "守夜结束"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Summary" type="VBoxContainer" parent="GameOver"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -630.0
+offset_top = -76.0
+offset_right = 630.0
+offset_bottom = 270.0
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Stats" type="Label" parent="GameOver/Summary"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 29
+horizontal_alignment = 1
+
+[node name="Achievements" type="Label" parent="GameOver/Summary"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.83, 0.52, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="RestartButton" type="Button" parent="GameOver" unique_id=880031703]
 anchors_preset = 8
@@ -139,13 +163,13 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -200.0
-offset_top = 340.0
-offset_right = 200.0
-offset_bottom = 420.0
+offset_left = -420.0
+offset_top = 320.0
+offset_right = -24.0
+offset_bottom = 398.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 38
 text = "重新开始 (R)"
 
 [node name="MenuButton" type="Button" parent="GameOver" unique_id=971100002]
@@ -154,16 +178,17 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -200.0
-offset_top = 450.0
-offset_right = 200.0
-offset_bottom = 530.0
+offset_left = 24.0
+offset_top = 320.0
+offset_right = 420.0
+offset_bottom = 398.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 38
 text = "回到主菜单"
 
 [node name="VictoryUI" type="CanvasLayer" parent="."]
+layer = 30
 unique_name_in_owner = true
 process_mode = 3
 visible = false
@@ -176,7 +201,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("10_vbg")
 
 [node name="Tint" type="ColorRect" parent="VictoryUI"]
 anchors_preset = 15
@@ -227,24 +251,34 @@ text = "★"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="VictoryStatsLabel" type="Label" parent="VictoryUI"]
-unique_name_in_owner = true
+[node name="Summary" type="VBoxContainer" parent="VictoryUI"]
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -450.0
-offset_top = 130.0
-offset_right = 450.0
-offset_bottom = 310.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 36
+offset_left = -630.0
+offset_top = -76.0
+offset_right = 630.0
+offset_bottom = 270.0
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Stats" type="Label" parent="VictoryUI/Summary"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 29
 horizontal_alignment = 1
-vertical_alignment = 1
+
+[node name="Achievements" type="Label" parent="VictoryUI/Summary"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.83, 0.52, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="RestartButton" type="Button" parent="VictoryUI"]
 anchors_preset = 8
@@ -252,13 +286,13 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -200.0
-offset_top = 340.0
-offset_right = 200.0
-offset_bottom = 420.0
+offset_left = -420.0
+offset_top = 320.0
+offset_right = -24.0
+offset_bottom = 398.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 38
 text = "再来一局 (R)"
 
 [node name="MenuButton" type="Button" parent="VictoryUI"]
@@ -267,13 +301,13 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -200.0
-offset_top = 450.0
-offset_right = 200.0
-offset_bottom = 530.0
+offset_left = 24.0
+offset_top = 320.0
+offset_right = 420.0
+offset_bottom = 398.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 38
 text = "回到主菜单"
 [node name="ColorRect" type="ColorRect" parent="CanvasLayer" unique_id=980385255]
 anchors_preset = 15
@@ -558,6 +592,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Card0Icon" type="TextureRect" parent="LevelUpUI/Card0" unique_id=97110020]
+expand_mode = 1
 modulate = Color(1, 1, 1, 1)
 offset_left = 192.0
 offset_top = 10.0
@@ -580,6 +615,7 @@ vertical_alignment = 1
 autowrap_mode = 2
 
 [node name="Card1Icon" type="TextureRect" parent="LevelUpUI/Card1" unique_id=97110021]
+expand_mode = 1
 modulate = Color(1, 1, 1, 1)
 offset_left = 192.0
 offset_top = 10.0
@@ -602,6 +638,7 @@ vertical_alignment = 1
 autowrap_mode = 2
 
 [node name="Card2Icon" type="TextureRect" parent="LevelUpUI/Card2" unique_id=97110022]
+expand_mode = 1
 modulate = Color(1, 1, 1, 1)
 offset_left = 192.0
 offset_top = 10.0
@@ -622,13 +659,6 @@ theme_override_font_sizes/font_size = 32
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
-
-[node name="StartSelectUI" type="CanvasLayer" parent="."]
-layer = 30
-unique_name_in_owner = true
-process_mode = 3
-visible = false
-script = ExtResource("13_startsel")
 
 [connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
 [connection signal="health_depleted" from="Player" to="." method="_on_player_health_depleted"]

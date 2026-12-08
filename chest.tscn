@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://chest.gd" id="1_chest"]
+[ext_resource type="Script" path="res://scripts/entities/ChestDrop.gd" id="1_chest"]
 
 [node name="Chest" type="Area2D"]
 collision_layer = 0

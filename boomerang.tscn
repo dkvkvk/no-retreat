@@ -1,6 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://boomerang.gd" id="1_boom"]
+[ext_resource type="Script" path="res://scripts/systems/weapons/BoomerangPassive.gd" id="1_boom"]
 
-[node name="Boomerang" type="Node2D"]
+[node name="Boomerang" type="Area2D"]
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
 script = ExtResource("1_boom")

@@ -70,12 +70,12 @@ func _setup() -> void:
 	if _player == null:
 		_fail("找不到 Player")
 		return
-	var sel = _game.get_node_or_null("StartSelectUI")
-	if sel != null and sel.has_method("_choose"):
-		sel._choose("shuriken")
 	# 无敌：这是冒烟测试，不该因为被打死而中断
 	_player.max_health = 1000000
 	_player.health = 1000000
+	for entry: Dictionary in _player.weapons:
+		if entry["id"] != "shuriken":
+			_player.drop_weapon(str(entry["id"]))
 	for id in ["boomerang", "mine", "orbit_blade"]:
 		if not _player.add_weapon(id):
 			_fail("装不上法宝 " + id)
@@ -86,9 +86,7 @@ func _setup() -> void:
 ## 全部法宝升满 + 进化（覆盖各法宝的 evolve 分支）
 func _max_all() -> void:
 	for w in _player.weapons:
-		w["level"] = 5
-		_player._apply_weapon_passive(str(w["id"]))
-		_player._evolve_weapon(str(w["id"]))
+		_player.loadout.set_level(str(w["id"]), 5)
 
 
 func _check_nodes() -> void:
@@ -114,7 +112,7 @@ func _check_nodes() -> void:
 
 func _cast_all() -> void:
 	for i in _player.skill_slots.size():
-		_player._skill_cd.clear()
+		_player.skills.tick(1000.0)
 		_player.mana = _player.mana_max
 		_player.cast_skill(i)
 
@@ -178,7 +176,7 @@ func _hit_test() -> void:
 
 	# 斩妖归属：1 血怪被回风梭打死，只该记给回风梭
 	var kill_mob := _spawn_dummy(1)
-	kill_mob.died.connect(_game._on_mob_died)
+	kill_mob.can_drop_loot = true
 	_before_kills = {
 		"boomerang": int(_player.get_weapon("boomerang")["kills"]),
 		"mine": int(_player.get_weapon("mine")["kills"]),

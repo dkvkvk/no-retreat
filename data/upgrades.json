@@ -1,0 +1,73 @@
+{
+  "LIST": [
+    {
+      "id": "speed",
+      "icon": "card.speed",
+      "name": "缩地成寸",
+      "desc": "移动速度 +12%",
+      "amount": 0.12
+    },
+    {
+      "id": "fire_rate",
+      "icon": "card.fire_rate",
+      "name": "疾剑诀",
+      "desc": "御剑出手 +15%",
+      "amount": 0.15
+    },
+    {
+      "id": "damage",
+      "icon": "card.damage",
+      "name": "剑气加身",
+      "desc": "剑伤 +1",
+      "amount": 1
+    },
+    {
+      "id": "max_health",
+      "icon": "card.max_health",
+      "name": "固本培元",
+      "desc": "最大生命 +25\n并立即恢复 25",
+      "amount": 25.0
+    },
+    {
+      "id": "magnet",
+      "icon": "card.magnet",
+      "name": "聚灵引",
+      "desc": "灵珠吸附范围 +35%",
+      "amount": 1.35
+    }
+  ],
+  "SHOP": [
+    {
+      "id": "hp",
+      "name": "炼体诀",
+      "desc": "初始生命 +20/级",
+      "max": 5,
+      "cost": 15
+    },
+    {
+      "id": "dmg",
+      "name": "淬剑术",
+      "desc": "初始剑伤 +1/级",
+      "max": 5,
+      "cost": 25
+    },
+    {
+      "id": "spd",
+      "name": "神行符",
+      "desc": "移动速度 +6%/级",
+      "max": 3,
+      "cost": 20
+    },
+    {
+      "id": "mag",
+      "name": "聚灵阵",
+      "desc": "拾取范围 +25%/级",
+      "max": 3,
+      "cost": 15
+    }
+  ],
+  "SHOP_HP_PER_LEVEL": 20.0,
+  "SHOP_DMG_PER_LEVEL": 1,
+  "SHOP_SPD_PER_LEVEL": 0.06,
+  "SHOP_MAG_PER_LEVEL": 0.25
+}
